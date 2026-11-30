@@ -62,16 +62,6 @@ sull'età al 31 dicembre dell'anno in cui finisce la stagione. Sotto i
 vent'anni c'è una categoria unica, U20. Quando la giornata ha due turni,
 giovanile e master, ogni turno fa classifiche a sé, e nel giovanile, dove
 sono tutti U20, la classifica di categoria coincide con l'assoluta.
-
-**Le classifiche di questa pagina.** Quella di società è la somma dei punti
-di tutte le partenze, staffette comprese, giornata dopo giornata. Quella
-degli atleti somma i punti delle loro gare individuali. Niente scarti e
-niente bonus; a parità di punti, stessa posizione.
-
-Il riepilogo della 1ª giornata 2026 non riportava i punti: sono stati
-calcolati con queste regole. Dove il regolamento si presta a più letture
-(i due per società, la categoria unica sotto i vent'anni) qui sopra c'è
-quella usata.
 """
 
 
