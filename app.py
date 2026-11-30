@@ -65,6 +65,8 @@ PAGINE = {
                            url_path="classifiche"),
     "risultati": st.Page("views/risultati.py", title="Manifestazioni",
                          url_path="manifestazioni"),
+    "aquasport": st.Page("views/aquasport.py", title="Aquasport",
+                         url_path="aquasport"),
     "iscrizioni": st.Page("views/iscrizioni.py", title="Iscrizioni",
                           url_path="iscrizioni"),
     "iscrizioni_nuove": st.Page("views/iscrizioni_nuove.py",
@@ -106,13 +108,16 @@ if auth.is_admin():
                               url_path="inserisci-tempi")
     PAGINE["accessi"] = st.Page("views/accessi.py", title="Registro accessi",
                                 url_path="registro-accessi")
+    PAGINE["aquasport_admin"] = st.Page("views/aquasport_admin.py",
+                                        title="Carica Aquasport",
+                                        url_path="carica-aquasport")
 
 # Voci della barra: (chiave pagina, emoji, etichetta, pagine che la accendono)
 VOCI = [
     ("agenda", "📅", "Agenda", {"agenda"}),
     ("confronta", "⚖️", "Confronta", {"confronta"}),
     ("cerca", "🔍", "Cerca",
-     {"cerca", "scheda", "classifiche", "risultati", "iscrizioni",
+     {"cerca", "scheda", "classifiche", "risultati", "aquasport", "iscrizioni",
       "iscrizioni_nuove", "iscrizioni_modifica", "iscrizioni_mie",
       "calcolatore", "calcolatore_punti", "calcolatore_tempo"}),
     ("profilo", "👤", "Profilo", {"profilo", "novita"}),
@@ -120,7 +125,7 @@ VOCI = [
 if auth.is_staff():
     VOCI.append(("gestione", "🛠️", "Gestione",
                  {"gestione", "iscrizioni_admin", "atleti", "manifestazioni",
-                  "tempi", "accessi"}))
+                  "tempi", "accessi", "aquasport_admin"}))
 
 nav = st.navigation(list(PAGINE.values()), position="hidden")
 

@@ -1782,3 +1782,144 @@ FAVORITE_DELETE_SQL = """
 DELETE FROM athlete_favorites
 WHERE athlete_id = %s AND favorite_athlete_id = %s
 """
+
+
+# ══════════════════════════════════════════════════════════════════
+# Circuito Aquasport (Cerca > Aquasport, Gestione > Aquasport)
+# ══════════════════════════════════════════════════════════════════
+# La tabella aquasport_risultati nasce con migrazioni/2026-11-30_aquasport_
+# risultati.sql e ha una riga per partenza di tutte le societa'. Fra il push
+# e la migrazione la tabella non c'e': le pagine lo chiedono al catalogo
+# prima di leggerla (AQUASPORT_TABELLA_SQL) e, se manca, lo dicono invece
+# di cadere. Le altre pagine non la nominano mai.
+
+AQUASPORT_TABELLA_SQL = """
+SELECT 1
+FROM information_schema.tables
+WHERE table_schema = 'public'
+  AND table_name   = 'aquasport_risultati'
+"""
+
+# Le giornate del circuito, di tutte le stagioni: manifestazioni attive, non
+# FIN, col nome che corrisponde all'espressione di aquasport.NOME_GIORNATA,
+# piu' quelle che hanno righe caricate anche se il nome non corrisponde.
+# Numero e stagione li calcola aquasport.py dalle date.
+# %s: espressione regolare, elenco degli id con righe caricate (int[])
+AQUASPORT_GIORNATE_SQL = """
+SELECT
+    c.id                AS comp_id,
+    c.start_date,
+    c.end_date,
+    btrim(c.type)       AS nome,
+    c.website_link,
+    c.pdf_link,
+    (SELECT min(r.pool_length) FROM races r
+      WHERE r.competition_id = c.id AND r.is_deleted = FALSE) AS vasca
+FROM competitions c
+WHERE c.is_deleted = FALSE
+  AND ((c.is_fin = FALSE AND c.type ~* %s) OR c.id = ANY(%s::int[]))
+ORDER BY c.start_date, c.id
+"""
+
+# Quante righe ha ogni giornata caricata, e quando e' stata caricata.
+AQUASPORT_CARICATE_SQL = """
+SELECT
+    competition_id               AS comp_id,
+    count(*)                     AS righe,
+    max(creation_utc_date_time)  AS caricata_utc
+FROM aquasport_risultati
+GROUP BY competition_id
+"""
+
+# Le partenze di un gruppo di giornate, col nome d'anagrafica dei nostri.
+# Il tempo esce in secondi, come in tutte le altre query dell'app.
+# %s: elenco degli id delle giornate (int[])
+AQUASPORT_RISULTATI_SQL = """
+SELECT
+    ar.id,
+    ar.competition_id,
+    ar.riga,
+    ar.gara,
+    ar.fase,
+    ar.sesso,
+    ar.is_relay,
+    ar.posizione_ufficiale,
+    ar.atleta,
+    ar.anno,
+    ar.categoria,
+    ar.societa,
+    EXTRACT(EPOCH FROM ar.tempo)::numeric(10,2)     AS tempo_sec,
+    ar.esito,
+    ar.pos_assoluta,
+    ar.punti_assoluta,
+    ar.pos_categoria,
+    ar.punti_categoria,
+    ar.athlete_id,
+    btrim(a.last_name) || ' ' || btrim(a.first_name) AS nome_anagrafica,
+    a.fin_code
+FROM aquasport_risultati ar
+LEFT JOIN athletes a ON a.id = ar.athlete_id
+WHERE ar.competition_id = ANY(%s::int[])
+ORDER BY ar.competition_id, ar.riga
+"""
+
+# La nostra societa': quella della maggior parte degli atleti attivi, la
+# stessa regola che usa l'anagrafica per proporla ai nuovi tesserati.
+# Serve a riconoscere le nostre righe nel file, dove la societa' e' testo.
+AQUASPORT_CLUB_SQL = """
+SELECT c.id AS company_id, btrim(c.name) AS name
+FROM athletes a
+JOIN companies c ON c.id = a.company_id
+WHERE a.is_deleted = FALSE
+GROUP BY c.id, c.name
+ORDER BY count(*) DESC, c.id
+LIMIT 1
+"""
+
+# Tutta l'anagrafica, attivi e no, per agganciare le righe del file: a gara
+# ci vanno anche i tesserati disattivati (i propaganda, per esempio).
+AQUASPORT_ANAGRAFICA_SQL = """
+SELECT
+    a.id                                   AS athlete_id,
+    btrim(a.last_name)                     AS last_name,
+    btrim(a.first_name)                    AS first_name,
+    EXTRACT(YEAR FROM a.birth_date)::int   AS birth_year,
+    a.fin_code,
+    a.is_deleted
+FROM athletes a
+"""
+
+# Sostituisce le righe di una giornata con quelle del file, in un'istruzione
+# sola: o passa tutto o non passa niente, anche con la connessione in
+# autocommit. La DELETE vede solo le righe che c'erano prima (stessa
+# fotografia del database per tutta l'istruzione), quindi non tocca quelle
+# appena inserite. Senza chiavi uniche oltre a id: con due sotto-istruzioni
+# che scrivono la stessa tabella l'ordine di esecuzione non e' garantito, e
+# un vincolo sulla coppia (giornata, riga) potrebbe scattare a vuoto.
+# %s: comp_id, user_id tecnico, comp_id, righe (jsonb)
+AQUASPORT_SOSTITUISCI_SQL = """
+WITH via AS (
+    DELETE FROM aquasport_risultati
+    WHERE competition_id = %s
+    RETURNING 1
+), nuove AS (
+    INSERT INTO aquasport_risultati (
+        creation_user_id, competition_id, riga, gara, fase, sesso, is_relay,
+        posizione_ufficiale, atleta, anno, categoria, societa, tempo, esito,
+        pos_assoluta, punti_assoluta, pos_categoria, punti_categoria,
+        athlete_id)
+    SELECT %s, %s, x.riga, x.gara, x.fase, x.sesso, x.is_relay,
+           x.posizione_ufficiale, x.atleta, x.anno, x.categoria, x.societa,
+           x.tempo::time, x.esito, x.pos_assoluta, x.punti_assoluta,
+           x.pos_categoria, x.punti_categoria, x.athlete_id
+    FROM jsonb_to_recordset(%s::jsonb) AS x(
+        riga smallint, gara varchar, fase varchar, sesso char(1),
+        is_relay boolean, posizione_ufficiale smallint, atleta varchar,
+        anno smallint, categoria varchar, societa varchar, tempo text,
+        esito varchar, pos_assoluta smallint, punti_assoluta numeric,
+        pos_categoria smallint, punti_categoria numeric, athlete_id integer)
+    RETURNING 1
+)
+SELECT (SELECT count(*) FROM via)   AS tolte,
+       (SELECT count(*) FROM nuove) AS inserite
+"""

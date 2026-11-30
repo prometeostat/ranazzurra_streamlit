@@ -11,6 +11,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+import aquasport
 import season as season_mod
 from db import query_df
 from queries import (
@@ -19,6 +20,8 @@ from queries import (
     FIN_LEADERBOARD_SQL, FREQUENCY_SQL, PB_SQL, RACES_SQL, RANKING_SQL,
     SEASONS_SQL, SEASON_META_SQL, SPLITS_BY_EVENT_SQL, SPLITS_SQL, TREND_SQL,
     ATHLETE_CERTIFICATE_SQL, con_fin,
+    AQUASPORT_CARICATE_SQL, AQUASPORT_CLUB_SQL, AQUASPORT_GIORNATE_SQL,
+    AQUASPORT_RISULTATI_SQL, AQUASPORT_TABELLA_SQL,
 )
 
 TTL = 3600
@@ -432,3 +435,72 @@ def load_access_log(limite: int = 500) -> pd.DataFrame:
 def access_log_stats() -> dict:
     df = query_df(ACCESS_LOG_STATS_SQL)
     return df.iloc[0].to_dict() if not df.empty else {}
+
+
+# ══════════════════════════════════════════════════════════════════
+# Circuito Aquasport
+# ══════════════════════════════════════════════════════════════════
+# Le righe cambiano solo quando l'amministratore carica una giornata, e la
+# pagina di caricamento svuota il cache: l'ora di TTL non si vede mai.
+# L'eccezione e' la domanda "la tabella c'e'?", che ha il TTL corto: la
+# migrazione si lancia a mano e la sezione deve accorgersene da sola.
+
+COLONNE_AQUASPORT = [
+    "id", "competition_id", "riga", "gara", "fase", "sesso", "is_relay",
+    "posizione_ufficiale", "atleta", "anno", "categoria", "societa",
+    "tempo_sec", "esito", "pos_assoluta", "punti_assoluta", "pos_categoria",
+    "punti_categoria", "athlete_id", "nome_anagrafica", "fin_code",
+]
+
+
+@st.cache_data(ttl=60, show_spinner=False)
+def aquasport_pronta() -> bool:
+    """La tabella aquasport_risultati esiste? Lo dice il catalogo."""
+    return not query_df(AQUASPORT_TABELLA_SQL).empty
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
+def load_aquasport_giornate() -> pd.DataFrame:
+    """Tutte le giornate del circuito, di tutte le stagioni, con quante
+    righe ha ognuna a database e la stagione a cui appartiene."""
+    caricate = (query_df(AQUASPORT_CARICATE_SQL) if aquasport_pronta()
+                else pd.DataFrame())
+    if caricate.empty:
+        caricate = pd.DataFrame(columns=["comp_id", "righe", "caricata_utc"])
+    caricate = _num(caricate, ("comp_id", "righe"))
+    ids = [int(c) for c in caricate["comp_id"].dropna()]
+    df = query_df(AQUASPORT_GIORNATE_SQL, (aquasport.NOME_GIORNATA, ids))
+    if df.empty:
+        return pd.DataFrame(columns=["comp_id", "start_date", "end_date",
+                                     "nome", "website_link", "pdf_link",
+                                     "vasca", "righe", "caricata_utc",
+                                     "stagione"])
+    df = _num(df, ("comp_id", "vasca"))
+    df = df.merge(caricate, on="comp_id", how="left")
+    df["righe"] = pd.to_numeric(df["righe"], errors="coerce").fillna(0).astype(int)
+    df["start_date"] = pd.to_datetime(df["start_date"])
+    df["stagione"] = df["start_date"].map(aquasport.stagione)
+    return df
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
+def load_aquasport_risultati(comp_ids: tuple[int, ...]) -> pd.DataFrame:
+    """Le partenze delle giornate indicate, gia' coi tipi giusti."""
+    if not comp_ids or not aquasport_pronta():
+        return pd.DataFrame(columns=COLONNE_AQUASPORT)
+    df = query_df(AQUASPORT_RISULTATI_SQL, ([int(c) for c in comp_ids],))
+    if df.empty:
+        return pd.DataFrame(columns=COLONNE_AQUASPORT)
+    df = _num(df, ("id", "competition_id", "riga", "posizione_ufficiale",
+                   "anno", "tempo_sec", "pos_assoluta", "punti_assoluta",
+                   "pos_categoria", "punti_categoria", "athlete_id",
+                   "fin_code"))
+    df["is_relay"] = df["is_relay"].fillna(False).astype(bool)
+    return df
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
+def load_club() -> str | None:
+    """Il nome della nostra societa' in anagrafica (vedi AQUASPORT_CLUB_SQL)."""
+    df = query_df(AQUASPORT_CLUB_SQL)
+    return None if df.empty else str(df.iloc[0]["name"]).strip()

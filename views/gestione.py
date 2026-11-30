@@ -2,7 +2,8 @@
 views/gestione.py — indice dell'area riservata.
 
 Gli allenatori arrivano fin qui ma vedono solo le iscrizioni ricevute: le
-anagrafiche, i tempi e il registro accessi restano dell'amministratore.
+anagrafiche, i tempi, il registro accessi e il caricamento dei risultati
+Aquasport restano dell'amministratore.
 """
 from __future__ import annotations
 
@@ -57,6 +58,8 @@ _voce("⏱️", "Inserisci tempi", "Tempi e punti FIN, gara per gara",
       "views/tempi.py", "tempi")
 _voce("🔐", "Registro accessi", f"{n_accessi} righe a database",
       "views/accessi.py", "accessi")
+_voce("🏅", "Aquasport", "Carica i risultati di una giornata del circuito",
+      "views/aquasport_admin.py", "aquasport_admin")
 
 st.caption("Le modifiche qui dentro si vedono subito in tutta l'app: dopo ogni "
            "salvataggio il cache dei dati viene svuotato.")

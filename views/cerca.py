@@ -1,9 +1,9 @@
 """
 views/cerca.py — pagina indice della sezione Cerca.
 
-Cinque porte d'ingresso: le proprie iscrizioni, la scheda di un atleta, le
-classifiche di squadra, i risultati di una manifestazione gara per gara e il
-calcolatore dei punteggi FIN.
+Sei porte d'ingresso: le proprie iscrizioni, la scheda di un atleta, le
+classifiche di squadra, i risultati di una manifestazione gara per gara, le
+classifiche del circuito Aquasport e il calcolatore dei punteggi FIN.
 
 Le iscrizioni stanno per prime perche' sono l'unica voce con una scadenza:
 le altre si consultano quando capita, quella no. Il calcolatore sta per
@@ -38,6 +38,9 @@ _voce("🏆", "Classifiche",
 _voce("📋", "Manifestazioni",
       "Gare, iscritti, tempi e punteggi",
       "views/risultati.py", "risultati")
+_voce("🏅", "Aquasport",
+      "Classifica di società e dei nostri, giornata per giornata",
+      "views/aquasport.py", "aquasport")
 _voce("🧮", "Calcolatore",
       "Punti FIN da un tempo, e il tempo da un punteggio",
       "views/calcolatore.py", "calcolatore")

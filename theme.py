@@ -813,6 +813,64 @@ div[class*="st-key-sollecito_mini"] button {
           white-space:nowrap; text-align:center; padding-top:12px; }
 .vs-dx { text-align:right; }
 
+/* ── Aquasport ──
+   Classifiche come elenco e non come tabella, per il telefono: ogni riga e'
+   un details, il riassunto e' una griglia (posizione, nome, numeri) e il
+   dettaglio si apre sotto senza rerun. Tre colonne per societa' e atleti in
+   classifica cumulata, cinque per la giornata (assoluta, categoria,
+   totale). La testata usa la stessa griglia, cosi' le colonne stanno in
+   fila. */
+.aq-cal { display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 4px; }
+.aq-gg { font-family:'Barlow Condensed',sans-serif; font-size:13px;
+         color:var(--muted); padding:2px 10px; border-radius:12px;
+         border:1px dashed var(--border); white-space:nowrap; }
+.aq-gg b { color:var(--sky); font-weight:700; }
+.aq-gg-fatta { border-style:solid; color:var(--white);
+               background:rgba(0,194,199,0.10); }
+.aq-info { margin:4px 0 10px; }
+.aq-info-nome { font-family:'Barlow Condensed',sans-serif; font-size:17px;
+                font-weight:600; color:var(--white); line-height:1.25; }
+.aq-info-nome a { color:var(--white); text-decoration:none; }
+.aq-info-nome a:hover { text-decoration:underline; }
+.aq-info-sotto { font-family:'Barlow Condensed',sans-serif; font-size:13px;
+                 color:var(--muted); margin-top:2px; }
+.aq-info-sotto b { color:var(--teal); }
+.aq-lista { display:flex; flex-direction:column; gap:6px;
+            font-family:'Barlow Condensed',sans-serif; }
+.aq-g3 { display:grid; grid-template-columns:54px minmax(0,1fr) 62px;
+         align-items:center; column-gap:6px; }
+.aq-g5 { display:grid; grid-template-columns:54px minmax(0,1fr) 38px 38px 54px;
+         align-items:center; column-gap:6px; }
+.aq-pos { white-space:nowrap; }
+.aq-pos span { font-size:15px; padding:1px 6px; }
+.aq-testa { padding:0 12px 2px; font-size:10px; letter-spacing:1px;
+            text-transform:uppercase; color:var(--muted); }
+.aq-testa span:nth-child(n+3) { text-align:right; }
+.aq-riga { background:var(--glass); border:1px solid var(--border);
+           border-radius:10px; }
+.aq-riga.aq-mia { background:rgba(0,194,199,0.10); border-color:var(--teal); }
+.aq-sum { padding:8px 12px; cursor:pointer; list-style:none; }
+.aq-sum::-webkit-details-marker { display:none; }
+.aq-sum::marker { content:""; }
+.aq-chi { min-width:0; }
+.aq-nome { display:block; font-size:15px; font-weight:600; color:var(--white);
+           line-height:1.2; overflow-wrap:anywhere; }
+.aq-nome::after { content:" ▾"; font-size:10px; color:var(--muted); }
+.aq-riga[open] .aq-nome::after { content:" ▴"; }
+.aq-chi .badge-cat { margin-top:2px; font-size:11px; padding:0 6px; }
+.aq-sotto { display:block; font-size:12px; color:var(--muted); line-height:1.3;
+            overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.aq-num { text-align:right; font-size:14px; color:var(--sky); }
+.aq-tot { text-align:right; font-family:'Bebas Neue',sans-serif; font-size:22px;
+          letter-spacing:1px; color:var(--teal); line-height:1; }
+.aq-det { padding:2px 12px 10px; border-top:1px solid var(--hairline); }
+.aq-gara { display:flex; flex-wrap:wrap; justify-content:space-between;
+           gap:2px 10px; padding:6px 0 0; font-size:13px; color:var(--muted); }
+.aq-gara-nome { color:var(--white); }
+.aq-gara-nome b { color:var(--teal); font-weight:600; }
+.aq-gara-punti { display:flex; gap:10px; white-space:nowrap; }
+.aq-parte b { color:var(--white); }
+
 /* ── Elenco per stile ── */
 .stroke-head {
     font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:3px;

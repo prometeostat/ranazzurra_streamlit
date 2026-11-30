@@ -14,13 +14,17 @@ letture. Regole che valgono qui:
 from __future__ import annotations
 
 import datetime as _dt
+import json
 import re
 
 import pandas as pd
 import streamlit as st
 
+import aquasport
 from db import execute, query_df
 from queries import (ACCESS_LOG_DELETE_SQL, ATHLETE_DEACTIVATE_SQL, ATHLETE_FIN_TAKEN_SQL,
+                     AQUASPORT_ANAGRAFICA_SQL, AQUASPORT_RISULTATI_SQL,
+                     AQUASPORT_SOSTITUISCI_SQL, AQUASPORT_TABELLA_SQL,
                      ATHLETE_INSERT_SQL, ATHLETE_REACTIVATE_SQL,
                      ATHLETE_UPDATE_SQL, ATHLETES_ADMIN_SQL, COMPANIES_SQL,
                      COMPETITION_DEACTIVATE_SQL, COMPETITION_INSERT_SQL,
@@ -1918,3 +1922,57 @@ def prossimo_sollecito(athlete_id: int | None,
     """La pre-iscrizione più urgente, o None se non ce n'è nessuna."""
     tutti = solleciti(athlete_id, oggi=oggi, quanti=1)
     return tutti[0] if tutti else None
+
+
+
+# ══════════════════════════════════════════════════════════════════
+# Circuito Aquasport: caricamento di una giornata
+# ══════════════════════════════════════════════════════════════════
+# Il flusso sta in views/aquasport_admin.py: si legge il file, si aggancia
+# all'anagrafica, si guarda l'anteprima e poi si scrive qui. La scrittura
+# sostituisce in blocco le righe di quella giornata e tocca solo la tabella
+# aquasport_risultati: athlete_races e fin_score restano come sono.
+
+@st.cache_data(ttl=60, show_spinner=False)
+def anagrafica_aquasport() -> pd.DataFrame:
+    """Tutti gli atleti, attivi e no, per agganciare le righe del file."""
+    df = query_df(AQUASPORT_ANAGRAFICA_SQL)
+    for c in ("athlete_id", "birth_year", "fin_code"):
+        if c in df.columns:
+            df[c] = pd.to_numeric(df[c], errors="coerce")
+    return df
+
+
+def righe_aquasport(comp_id: int) -> list[dict]:
+    """Le righe gia' caricate per una giornata, rilette senza cache: e' il
+    confronto che decide se c'e' qualcosa da scrivere."""
+    if query_df(AQUASPORT_TABELLA_SQL).empty:
+        return []
+    df = query_df(AQUASPORT_RISULTATI_SQL, ([int(comp_id)],))
+    return aquasport.righe_da_db(df)
+
+
+def carica_aquasport(comp_id: int, righe: list[dict]) -> dict:
+    """Scrive le righe di una giornata al posto di quelle che c'erano.
+
+    Ripetibile: se il contenuto e' identico a quello gia' caricato (stesse
+    partenze, stessi punti, stessi agganci, in qualunque ordine) non scrive
+    niente e lo dice. Altrimenti una sola istruzione toglie le vecchie e
+    mette le nuove: o tutto o niente.
+
+    Restituisce {"invariata": bool, "tolte": n, "inserite": n}.
+    """
+    if not righe:
+        raise ValueError("Nessuna riga da caricare.")
+    if query_df(AQUASPORT_TABELLA_SQL).empty:
+        raise RuntimeError("La tabella aquasport_risultati non c'e' ancora: "
+                           "lancia la migrazione prima di caricare.")
+    if aquasport.impronta(righe_aquasport(comp_id)) == aquasport.impronta(righe):
+        return {"invariata": True, "tolte": 0, "inserite": 0}
+    esito = execute(AQUASPORT_SOSTITUISCI_SQL,
+                    (int(comp_id), _user_id(), int(comp_id),
+                     json.dumps(aquasport.per_sql(righe))),
+                    returning=True) or {}
+    _svuota_cache()
+    return {"invariata": False, "tolte": int(esito.get("tolte") or 0),
+            "inserite": int(esito.get("inserite") or 0)}

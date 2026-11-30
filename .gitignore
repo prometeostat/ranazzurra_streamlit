@@ -17,6 +17,7 @@
 # ── Il codice dell'app ────────────────────────────────────────────
 !.gitignore
 !app.py
+!aquasport.py
 !auth.py
 !crud.py
 !data.py
