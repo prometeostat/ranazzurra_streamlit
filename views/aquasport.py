@@ -1,7 +1,8 @@
 """
 views/aquasport.py — Cerca > Aquasport, le classifiche del circuito.
 
-Tre viste sulla stagione scelta:
+Tre viste sulla stagione scelta, e il bottone Regole punti che apre una
+finestra con le regole del circuito:
   - Societa': la classifica di societa' dopo la giornata che si sceglie,
     con i punti giornata per giornata sotto a ogni nome;
   - Giornata: i nostri atleti in una giornata, punti in assoluta, in
@@ -30,6 +31,54 @@ from theme import fmt_time, pool_label, rank_html
 from views._common import nome_collegato, page_header
 
 VISTE = ("Società", "Giornata", "Atleti")
+
+# Le regole come sono scritte nei documenti del progetto (regolamento del
+# 16° circuito, art. 7, 10 e 11, e le letture adottate per calcolare la 1a
+# giornata 2026). Qui si raccontano e basta: i conti non li fa la pagina,
+# i punti arrivano gia' fatti dal file di ogni giornata.
+REGOLE = """
+**In ogni gara le classifiche sono due**, l'assoluta e quella di categoria.
+Ai primi nove di ognuna vanno 10, 8, 7, 6, 5, 4, 3, 2 e 1 punti (art. 10).
+Un atleta può quindi fare punti due volte nella stessa gara, e il suo totale
+è la somma: punti assoluta più punti categoria.
+
+**Pari merito.** A pari tempo i punti delle posizioni coinvolte si dividono
+in parti uguali: due atleti secondi a pari merito prendono
+(8 + 7) / 2 = 7,5 punti a testa. Da qui vengono i mezzi punti.
+
+**Due per società.** Il regolamento dice «solo 2 atleti per società per ogni
+gara, sia nella classifica assoluta che in quella per categoria» (art. 11).
+In ogni classifica fanno punti i primi due di ogni società: il terzo non
+prende punti e non occupa la posizione, che passa al primo atleta utile
+delle altre società.
+
+**Staffette.** Valgono punteggio doppio: 20, 16, 14, 12, 10, 8, 6, 4 e 2
+(art. 10). Per ogni società porta punti una sola staffetta, le altre nuotano
+fuori gara (art. 7). In questa pagina contano per la società e non per la
+classifica dei singoli atleti.
+
+**Categorie.** Le fasce di cinque anni del master (M20, M25, M30...),
+sull'età al 31 dicembre dell'anno in cui finisce la stagione. Sotto i
+vent'anni c'è una categoria unica, U20. Quando la giornata ha due turni,
+giovanile e master, ogni turno fa classifiche a sé, e nel giovanile, dove
+sono tutti U20, la classifica di categoria coincide con l'assoluta.
+
+**Le classifiche di questa pagina.** Quella di società è la somma dei punti
+di tutte le partenze, staffette comprese, giornata dopo giornata. Quella
+degli atleti somma i punti delle loro gare individuali. Niente scarti e
+niente bonus; a parità di punti, stessa posizione.
+
+Il riepilogo della 1ª giornata 2026 non riportava i punti: sono stati
+calcolati con queste regole. Dove il regolamento si presta a più letture
+(i due per società, la categoria unica sotto i vent'anni) qui sopra c'è
+quella usata.
+"""
+
+
+@st.dialog("Regole punti")
+def _regole() -> None:
+    st.markdown(REGOLE)
+
 
 page_header("Aquasport", "Circuito di società")
 
@@ -91,6 +140,8 @@ def _calendario() -> None:
 _calendario()
 st.caption(f"{len(giornate)} giornate in {season_mod.label(sy)}, "
            f"{len(caricate)} con i risultati caricati.")
+if st.button("Regole punti", icon="📖", key="aq_regole"):
+    _regole()
 
 if caricate.empty:
     st.info("Per questa stagione non ci sono ancora risultati caricati.")
@@ -209,9 +260,7 @@ def vista_societa() -> None:
             f'{"".join(righe)}</div>')
     st.caption(
         "La somma dei punti di tutte le partenze della società, staffette "
-        "comprese, dalla prima giornata a quella scelta: niente scarti e "
-        "niente bonus. Sotto al nome i punti giornata per giornata; toccando "
-        "la riga si vedono anche le partenze. Stessi punti, stessa posizione.")
+        "comprese, dalla prima giornata a quella scelta.")
 
 
 # ══════════════════════════════════════════════════════════════════
@@ -333,7 +382,3 @@ elif vista == "Giornata":
     vista_giornata()
 else:
     vista_atleti()
-
-st.caption("I punti sono quelli del file dei risultati caricato per ogni "
-           "giornata: l'app li somma e basta. I mezzi punti vengono dai pari "
-           "merito in gara.")

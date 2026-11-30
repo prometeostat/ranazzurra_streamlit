@@ -4,6 +4,62 @@ Le versioni hanno tre numeri: il primo cambia quando cambia il modo di usare
 l'app, il secondo quando arriva una funzione nuova, il terzo per le
 correzioni. La versione che stai usando è scritta in fondo al Profilo.
 
+## 1.2.0 — 30/11/2026
+
+### Le classifiche del circuito Aquasport
+
+In **Cerca** c'è una voce nuova, **Aquasport**, fra Manifestazioni e
+Calcolatore. In alto trovi le giornate della stagione, con la spunta su
+quelle già nuotate, e tre classifiche.
+
+*Società*: la classifica del circuito dopo la giornata che scegli, quindi
+puoi vedere anche com'era dopo la prima, la seconda e così via. Sotto ogni
+nome ci sono i punti giornata per giornata, e toccando la riga le partenze.
+
+*Giornata*: noi, atleta per atleta, con i punti della classifica assoluta,
+quelli della categoria e il totale. Toccando il tuo nome vedi le tue gare,
+con tempo, posizione e punti in tutte e due le classifiche.
+
+*Atleti*: la nostra classifica sommata su tutte le giornate, con i punti di
+ogni giornata sotto il nome. Dai bottoni in alto si apre la classifica di
+una giornata.
+
+Il bottone **Regole punti** spiega come si contano: dieci punti al primo
+fino a uno al nono, due volte (assoluta e categoria), al massimo due atleti
+per società in ogni classifica, staffette a punteggio doppio.
+
+### Accanto ai tempi, i tuoi segni
+
+In **Cerca > Manifestazioni**, accanto a ogni tempo, un segno dice com'è
+andata rispetto al passato: 🔥 è un personale, 📈 è il miglior tempo delle
+ultime tre stagioni, 🆕 è la prima volta che nuoti quella gara in quella
+vasca. Il confronto è con tutte le manifestazioni precedenti, a parità di
+gara e vasca; se scegli solo le gare ufficiali FIN, vale solo con quelle.
+
+### Le pre-iscrizioni aperte, tutte insieme
+
+Quando le pre-iscrizioni aperte sono più d'una, l'**Agenda** te le mostra
+tutte, fino a tre: la più urgente in grande, le altre in righe più basse con
+il bottone **Vai**. Vengono prima quelle su cui devi ancora decidere,
+ordinate per scadenza; quelle già fatte o scadute vanno in fondo. Il nome
+della manifestazione porta al suo sito, o al programma se il sito non c'è.
+
+### Una manifestazione tolta dal calendario sparisce subito
+
+Se una manifestazione viene tolta dal calendario, l'Agenda se ne accorge
+entro un minuto. E se arrivi a Iscriviti da un collegamento vecchio, l'app
+te lo dice invece di aprirti un'altra manifestazione.
+
+### Per allenatori e amministratore
+
+In **Gestione > Iscrizioni gare** la tabella si lavora come un foglio di
+calcolo: si aggiungono righe in fondo e si tolgono con il cestino. L'Excel
+che si scarica ha le colonne del portale federale, con l'ID della
+manifestazione e il codice FIN di ogni atleta, e l'ID FederNuoto si scrive
+in **Anagrafica manifestazioni**, dove adesso una manifestazione si può
+anche disattivare e riattivare. I risultati di ogni giornata del circuito
+si caricano da **Gestione > Aquasport**.
+
 ## 1.1.0 — 26/10/2026
 
 ### Il calcolatore dei punteggi FIN

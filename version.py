@@ -16,14 +16,14 @@ import datetime as _dt
 import re
 from pathlib import Path
 
-VERSIONE = "1.1.0"
-DATA_RILASCIO = _dt.date(2026, 10, 26)
+VERSIONE = "1.2.0"
+DATA_RILASCIO = _dt.date(2026, 11, 30)
 
 _FILE = Path(__file__).with_name("CHANGELOG.md")
 
 
 def etichetta() -> str:
-    """'v1.1.0 · 26/10/2026', per le righe di piede."""
+    """'v1.2.0 · 30/11/2026', per le righe di piede."""
     return f"v{VERSIONE} · {DATA_RILASCIO.strftime('%d/%m/%Y')}"
 
 
