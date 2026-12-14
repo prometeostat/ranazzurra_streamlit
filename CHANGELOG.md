@@ -4,6 +4,27 @@ Le versioni hanno tre numeri: il primo cambia quando cambia il modo di usare
 l'app, il secondo quando arriva una funzione nuova, il terzo per le
 correzioni. La versione che stai usando è scritta in fondo al Profilo.
 
+## 1.2.1 — 14/12/2026
+
+### Resta connesso, questa volta davvero
+
+Anche con la spunta **Resta connesso** l'app ti chiedeva spesso e-mail e
+password: bastava chiuderla, lasciare il telefono in tasca qualche minuto o
+riaprirla dall'icona sulla home. Il "ricordami" era scritto bene nel
+browser, ma sul server dove gira l'app non arrivava mai.
+
+Adesso arriva. Se hai spuntato Resta connesso, l'app ti riconosce da sola
+per 30 giorni dall'ultima volta che l'hai aperta, quindi se la usi anche
+solo ogni tanto non ti chiede più niente. Aprendola vedi per un istante
+"Un attimo…" e poi sei dentro. Potrebbe chiederti la password un'ultima
+volta, la prima che la apri dopo l'aggiornamento. Su iPhone conviene usarla
+dall'icona sulla home: aperta da Safari, se passa qualche settimana senza
+che la tocchi, Safari può dimenticarsi di te prima dei 30 giorni.
+
+Vale per ogni dispositivo su cui entri con la spunta. Se usi un telefono o
+un computer non tuo, togli la spunta oppure, quando hai finito, premi
+**Esci**: così nel browser non resta niente.
+
 ## 1.2.0 — 30/11/2026
 
 ### Le classifiche del circuito Aquasport

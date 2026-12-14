@@ -9,6 +9,14 @@ font            = "sans serif"
 [server]
 # Pubblica la cartella static/ sotto /app/static/: serve per manifest e icone
 enableStaticServing = true
+# Quanto resta in vita sul server una sessione il cui browser si e'
+# scollegato (telefono in background, scheda chiusa, rete che cade). Il
+# default di Streamlit e' 120 secondi: dopo, chi torna ricomincia da capo e
+# deve rientrare. Con un'ora chi torna nella stessa scheda (o nell'app
+# sulla home ancora aperta) ritrova la sessione com'era, pagina compresa,
+# senza passare nemmeno dal "Resta connesso". Se il telefono ha chiuso
+# l'app, la sessione e' nuova e ci pensa il token (vedi auth.py).
+disconnectedSessionTTL = 3600
 
 [client]
 toolbarMode = "minimal"

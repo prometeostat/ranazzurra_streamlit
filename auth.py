@@ -54,10 +54,8 @@ TOKEN_PARAM = "t"
 # Durata di "Resta connesso". Si puo' cambiare da .streamlit/secrets.toml
 # con [app] token_giorni = 60, senza toccare il codice.
 TOKEN_TTL_DAYS = 30
+# Nome del token nel browser: chiave di localStorage e nome del cookie.
 TOKEN_COOKIE = "rz_token"
-# Azione sul browser rimasta in sospeso dal giro precedente, vedi
-# _esegui_js_in_coda().
-JS_IN_CODA = "auth_js_in_coda"
 
 # Password: scrypt della libreria standard, niente dipendenze in piu'.
 # n=16384, r=8, p=1 sono i parametri consigliati per un login interattivo,
@@ -361,7 +359,7 @@ def cambia_password(athlete_id: int, vecchia: str, nuova: str,
 
 
 # ══════════════════════════════════════════════════════════════════
-# Token "resta connesso" (firmato, nella query string)
+# Token "resta connesso" (firmato, con scadenza)
 # ══════════════════════════════════════════════════════════════════
 
 def _sign(payload: str) -> str:
@@ -401,120 +399,107 @@ def _read_token(token: str) -> int | None:
 
 
 # ══════════════════════════════════════════════════════════════════
-# "Resta connesso": il token viaggia in un cookie
+# "Resta connesso": il token lo conserva il browser e lo legge il browser
 # ══════════════════════════════════════════════════════════════════
-# Il token e' sempre durato trenta giorni, ma veniva tenuto nell'indirizzo,
-# e dall'indirizzo si perde in fretta: chi apre l'app dall'icona sulla home
-# parte da `start_url` del manifest, che e' pulito, e si ritrovava la
-# schermata di accesso ogni volta. Lo stesso succede quando Community Cloud
-# mette in pausa l'app, o quando si riavvia il server: la sessione e' nuova
-# e in `st.session_state` non e' rimasto niente.
+# Storia breve, perche' e' gia' stata sbagliata due volte.
 #
-# Adesso il token sta in un **cookie**, che il browser rimanda da solo a
-# ogni connessione, e Python lo rilegge con `st.context.cookies`, che
-# contiene i cookie della richiesta con cui la sessione e' nata. Niente
-# ricaricamenti e niente token in vista nell'indirizzo.
+# 1. Il token stava nell'indirizzo (`?t=`), e dall'indirizzo si perde: chi
+#    apre l'app dall'icona sulla home parte da `start_url` del manifest, che
+#    e' pulito.
+# 2. Dalla 1.1.0 stava in un cookie scritto da JavaScript e riletto in
+#    Python con `st.context.cookies`. In locale funziona. Su Streamlit
+#    Community Cloud **no**: il proxy davanti all'app filtra quasi tutti i
+#    cookie prima che la richiesta arrivi a Streamlit (lo ha confermato lo
+#    staff di Streamlit sul forum), quindi `st.context.cookies` non conteneva
+#    mai il nostro. Il registro accessi lo diceva chiaro: dal 03/12/2026 al
+#    14/12/2026 65 accessi con la password e **zero** rientri col token.
 #
-# Perche' non `localStorage`: da Python si legge solo quello che arriva in
-# una richiesta, quindi il token andava riportato indietro ricaricando la
-# pagina con `?t=...`. Ma **il sandbox dell'iframe dei componenti non lo
-# permette**. In Streamlit 1.42 e':
+# Adesso il token lo legge il browser stesso, con il componente
+# `componenti/browser_token`, e lo consegna all'app come valore di un
+# componente: un messaggio sul WebSocket, dove il proxy non mette le mani.
+# Costa un giro in piu' all'apertura di una sessione nuova, una frazione di
+# secondo con "Un attimo..." al posto della schermata di accesso.
 #
-#     allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox
-#     allow-same-origin allow-scripts allow-downloads
+# Il token sta in localStorage e, di scorta, nel vecchio cookie: Safari
+# accorcia a sette giorni i cookie scritti da JavaScript, localStorage no; il
+# cookie fa rientrare senza rifare niente chi aveva gia' scelto "Resta
+# connesso" con la versione precedente. Vedi il commento in testa al
+# componente.
 #
-# C'e' `allow-same-origin`, e per questo pwa.py arriva a
-# `window.top.document` e qui si arriva a `document.cookie`. Non c'e'
-# `allow-top-navigation`, quindi un `location.replace()` sul documento che
-# sta sopra il componente il browser lo rifiuta: il token veniva scritto e
-# la pagina non si ricaricava mai. Il cookie gira intorno al problema,
-# perche' non serve navigare: ci pensa il browser a mandarlo.
-#
-# Il cookie non puo' essere HttpOnly, perche' lo scrive JavaScript. Vive
-# sulla stessa origine dell'app e vale quanto il token che contiene, che e'
-# firmato e scade da solo; `Secure` si aggiunge quando il sito e' in https,
-# cosi' in locale su http funziona lo stesso.
+# Il componente si disegna al massimo una volta per giro, sempre dentro
+# `st.container(key="auth_browser")`, che theme.py toglie dal flusso della
+# pagina: niente spazio vuoto in cima. Cosa fa lo decide lo stato:
+#   - sessione nuova, nessuno dentro          -> "leggi" (si aspetta la risposta)
+#   - dentro, con "Resta connesso"            -> "scrivi" a ogni giro
+#   - appena usciti, o token non valido,
+#     o dentro senza "Resta connesso"         -> "cancella"
+# "scrivi" a ogni giro non e' uno spreco: e' quello che rende sicura la
+# scrittura, che con un componente disegnato una volta sola si perdeva se
+# il giro dopo arrivava prima che il browser lo avesse caricato.
 
-_JS_COOKIE = """
-<script>
-(function () {
-  try {
-    // Il documento in cima, come in pwa.py: su Community Cloud l'app sta
-    // dentro un iframe e il cookie va messo sull'origine del sito.
-    var doc = null;
-    try { if (window.top && window.top.document) doc = window.top.document; } catch (e) {}
-    if (!doc) { try { doc = window.parent.document; } catch (e) {} }
-    if (!doc) doc = document;
-    var sicuro = '';
-    try {
-      if ((window.top || window).location.protocol === 'https:') {
-        sicuro = '; Secure';
-      }
-    } catch (e) {}
-    doc.cookie = '__CHIAVE__=__VALORE__; Max-Age=__DURATA__; Path=/; SameSite=Lax' + sicuro;
-  } catch (e) {
-    // cookie bloccati o DOM non raggiungibile: l'app funziona lo stesso,
-    // si rifara' il login la prossima volta
-  }
-})();
-</script>
-"""
+TOKEN_SESSIONE = "auth_token"          # il token da tenere nel browser
+LETTO = "auth_browser_letto"           # il browser ha gia' risposto
+DA_CANCELLARE = "auth_browser_cancella"
+CHIAVE_WIDGET = "auth_browser"
+
+_COMPONENTE_BROWSER = components.declare_component(
+    "browser_token",
+    path=str(Path(__file__).with_name("componenti") / "browser_token"))
+
+
+def _browser(azione: str, token: str = ""):
+    """Disegna il componente con un'azione; per "leggi" restituisce None
+    finche' il browser non ha risposto, poi il token o "" se non c'e'."""
+    with st.container(key="auth_browser"):
+        return _COMPONENTE_BROWSER(
+            azione=azione, token=token, chiave=TOKEN_COOKIE,
+            secondi=_token_giorni() * 86400,
+            key=f"{CHIAVE_WIDGET}_{azione}", default=None)
 
 
 def _ricorda(token: str) -> None:
-    """Mette il token nel cookie, dove sopravvive alla sessione."""
-    # Il token finisce dentro una stringa JavaScript: si accetta solo
-    # l'alfabeto base64url, che e' quello che `_make_token` produce. Se un
-    # domani il formato cambiasse e ci entrasse un apice, qui si fermerebbe
-    # invece di uscire dalla stringa.
+    """Il token da tenere nel browser per questa sessione."""
+    # Il token finisce negli argomenti del componente e in un cookie: si
+    # accetta solo l'alfabeto base64url, che e' quello che `_make_token`
+    # produce. Il componente fa lo stesso controllo dalla sua parte.
     if not re.fullmatch(r"[A-Za-z0-9_-]+", token or ""):
         return
-    st.session_state[JS_IN_CODA] = ("ricorda", token)
+    st.session_state[TOKEN_SESSIONE] = token
+    st.session_state.pop(DA_CANCELLARE, None)
 
 
 def _dimentica() -> None:
-    """Toglie il cookie. Lo chiamano l'uscita e il token non valido."""
-    st.session_state[JS_IN_CODA] = ("dimentica", "")
+    """Toglie il token dal browser. Lo chiamano l'uscita, il token non
+    valido e l'accesso senza "Resta connesso"."""
+    st.session_state.pop(TOKEN_SESSIONE, None)
+    st.session_state[DA_CANCELLARE] = True
 
 
-def _esegui_js_in_coda() -> bool:
-    """
-    Scrive o cancella il cookie rimasto in sospeso dal giro prima, e dice
-    se ha fatto qualcosa.
-
-    Scrivere il cookie vuol dire disegnare un componente, e un componente
-    disegnato subito prima di `st.rerun()` non arriva mai a destinazione: il
-    rerun butta via il frame a meta'. Succede sia all'uscita sia all'entrata,
-    che finiscono tutte e due con un rerun. Quindi l'azione si mette da parte
-    e si esegue all'inizio del giro dopo, che e' un giro che vive.
-    """
-    azione = st.session_state.pop(JS_IN_CODA, None)
-    if not azione:
-        return False
-    tipo, token = azione
-    valore = token if tipo == "ricorda" else ""
-    durata = _token_giorni() * 86400 if tipo == "ricorda" else 0
-    components.html(
-        _JS_COOKIE.replace("__CHIAVE__", TOKEN_COOKIE)
-                  .replace("__VALORE__", valore)
-                  .replace("__DURATA__", str(durata)),
-        height=0, width=0)
-    return True
+def _azione_browser() -> tuple[str, str] | None:
+    """Cosa scrivere nel browser in questo giro, quando non c'e' da leggere."""
+    token = st.session_state.get(TOKEN_SESSIONE)
+    if token and st.session_state.get(SESSION_KEY):
+        return "scrivi", token
+    if st.session_state.get(DA_CANCELLARE):
+        return "cancella", ""
+    return None
 
 
-def _token_dal_cookie() -> str | None:
-    """
-    Il token che il browser ha rimandato con la richiesta di questa
-    sessione. `st.context.cookies` contiene i cookie della richiesta con cui
-    la sessione e' nata, che e' esattamente quello che serve: un cookie
-    scritto adesso si vedra' alla connessione dopo.
-    """
-    try:
-        return st.context.cookies.get(TOKEN_COOKIE) or None
-    except Exception:
-        # st.context non c'e' (versione diversa) o la sessione non ha una
-        # richiesta dietro: si tira avanti senza
-        return None
+def _attesa() -> None:
+    """Il giro in cui il browser non ha ancora risposto: niente schermata di
+    accesso, che lampeggerebbe e sparirebbe. Il bottone e' la via d'uscita
+    se il componente non si carica (JavaScript bloccato, rete che cade)."""
+    st.markdown(
+        '<div style="text-align:center;margin:20vh auto 12px;'
+        "font-family:'Barlow Condensed',sans-serif;font-size:15px;"
+        'letter-spacing:2px;color:var(--muted);text-transform:uppercase">'
+        "Un attimo…</div>",
+        unsafe_allow_html=True)
+    col = st.columns([1, 2, 1])[1]
+    if col.button("Entra con e-mail e password", key="auth_salta_attesa",
+                  use_container_width=True):
+        st.session_state[LETTO] = True
+        st.rerun()
 
 
 # ══════════════════════════════════════════════════════════════════
@@ -567,6 +552,10 @@ def _login_user(rec: dict, email: str | None = None, remember: bool = False,
         # perde al primo cambio pagina e non c'e' affatto quando l'app si
         # apre dall'icona sulla home.
         _ricorda(_make_token(user["athlete_id"]))
+    else:
+        # Senza "Resta connesso" nel browser non deve restare niente, nemmeno
+        # un token lasciato li' da un accesso precedente.
+        _dimentica()
     registra_accesso("ACCESSO", id=user["athlete_id"], nome=user["full_name"],
                      fin=user["fin_code"], ruolo=user["role"], via=via)
 
@@ -721,9 +710,12 @@ def logout() -> None:
     st.session_state.pop(SESSION_KEY, None)
     if TOKEN_PARAM in st.query_params:
         del st.query_params[TOKEN_PARAM]
-    # Via anche dal browser, se no al prossimo giro il JavaScript rientra
-    # con il token di chi e' appena uscito.
+    # Via anche dal browser, se no alla prossima apertura si rientra con il
+    # token di chi e' appena uscito. E in questa sessione il browser non si
+    # rilegge: la cancellazione parte al giro dopo, e una lettura nello
+    # stesso giro potrebbe ancora trovare il token.
     _dimentica()
+    st.session_state[LETTO] = True
     if _mode() == "oidc" and hasattr(st, "logout"):
         st.logout()
     st.rerun()
@@ -734,11 +726,6 @@ def require_login() -> dict:
     Gate d'ingresso. Se l'utente non e' autenticato disegna la pagina di
     login e ferma l'esecuzione. Restituisce l'utente corrente.
     """
-    # Prima di tutto il resto: quello che era rimasto da scrivere nel
-    # browser al giro prima. Vale anche per chi e' gia' dentro, perche' il
-    # "ricordami" viene messo in coda proprio dal login.
-    js_fatto = _esegui_js_in_coda()
-
     mode = _mode()
 
     if mode == "open":
@@ -748,42 +735,46 @@ def require_login() -> dict:
         )
         return user
 
+    disegnato = False
+    if not current_user():
+        # Rientro col "Resta connesso". Un vecchio collegamento salvato con
+        # `?t=` dentro vale ancora; se no il token lo legge il browser, una
+        # volta per sessione (vedi il blocco "Resta connesso" piu' su).
+        token = st.query_params.get(TOKEN_PARAM)
+        if not token and not st.session_state.get(LETTO):
+            letto = _browser("leggi")
+            disegnato = True
+            if letto is None:
+                _attesa()
+                st.stop()
+            st.session_state[LETTO] = True
+            token = letto or None
+        if token:
+            aid = _read_token(token)
+            rec = _athlete_by_id(aid) if aid else None
+            if rec:
+                # remember=True rinnova il token a ogni rientro: chi usa
+                # l'app di tanto in tanto non arriva mai alla scadenza.
+                _login_user(rec, via="token", remember=True)
+            else:
+                # Scaduto, firmato con un'altra chiave o di un atleta non
+                # piu' attivo: via dal browser, se no torna a ogni apertura.
+                _dimentica()
+            try:
+                del st.query_params[TOKEN_PARAM]
+            except KeyError:
+                pass
+
+    if not disegnato:
+        azione = _azione_browser()
+        if azione:
+            _browser(*azione)
+
     if current_user():
         if st.session_state.get("pwd_da_cambiare"):
             _schermata_cambio(current_user())
             st.stop()
         return current_user()
-
-    # Sessione ripristinata dal "resta connesso". Il token arriva dal
-    # cookie, che il browser rimanda da solo; l'indirizzo resta come
-    # ripiego, perche' un vecchio collegamento salvato con `?t=` dentro
-    # deve continuare a funzionare.
-    #
-    # Dopo un'uscita il cookie si salta: la cancellazione e' appena stata
-    # messa in coda ed eseguita in questo stesso giro, ma `st.context` legge
-    # la richiesta con cui la sessione e' nata, dove il cookie c'era ancora,
-    # e senza questo controllo si rientrerebbe subito dopo essere usciti.
-    dal_cookie = None if js_fatto else _token_dal_cookie()
-    token = dal_cookie or st.query_params.get(TOKEN_PARAM)
-    if token:
-        aid = _read_token(token)
-        if aid:
-            rec = _athlete_by_id(aid)
-            if rec:
-                # remember=True rinnova il cookie a ogni rientro: chi usa
-                # l'app di tanto in tanto non arriva mai alla scadenza.
-                _login_user(rec, via="token", remember=True)
-                # Se il token era nell'indirizzo, l'indirizzo torna pulito:
-                # da qui in avanti ci pensa il cookie.
-                try:
-                    del st.query_params[TOKEN_PARAM]
-                except KeyError:
-                    pass
-                return current_user()
-        # Token presente ma non valido (scaduto, o firmato con un'altra
-        # chiave): si butta via il cookie, se no il browser lo rimanderebbe
-        # a ogni connessione.
-        _dimentica()
 
     if mode == "oidc":
         _oidc_gate()

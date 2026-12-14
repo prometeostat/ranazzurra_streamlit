@@ -30,6 +30,12 @@
 !version.py
 !views/
 !views/*.py
+# Il componente di "Resta connesso" (auth.py): una pagina HTML che Streamlit
+# serve all'iframe. Senza, il login col token non parte e si resta su
+# "Un attimo...".
+!componenti/
+!componenti/browser_token/
+!componenti/browser_token/index.html
 
 # ── Quello che l'app legge mentre gira ────────────────────────────
 # CHANGELOG.md non e' documentazione: lo legge `version.changelog()` e lo

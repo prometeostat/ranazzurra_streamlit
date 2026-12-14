@@ -813,6 +813,12 @@ div[class*="st-key-sollecito_mini"] button {
           white-space:nowrap; text-align:center; padding-top:12px; }
 .vs-dx { text-align:right; }
 
+/* ── Il componente di "Resta connesso" (auth.py) ──
+   Un iframe alto zero che legge e scrive il token nel browser. Deve
+   caricarsi, ma non deve occupare posto: fuori dal flusso della pagina, cosi'
+   in cima non resta uno spazio vuoto. */
+.st-key-auth_browser { position:absolute; width:0; height:0; overflow:hidden; }
+
 /* ── Aquasport ──
    Classifiche come elenco e non come tabella, per il telefono: ogni riga e'
    un details, il riassunto e' una griglia (posizione, nome, numeri) e il

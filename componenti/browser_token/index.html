@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>browser_token</title>
+</head>
+<body>
+<script>
+/*
+  Componente di Streamlit senza strumenti di build: il protocollo dei
+  componenti v1 e' fatto di messaggi postMessage verso la pagina che lo
+  ospita, e qui ce ne bastano tre (componentReady, setFrameHeight,
+  setComponentValue).
+
+  Serve a "Resta connesso" (vedi auth.py). Su Streamlit Community Cloud il
+  proxy davanti all'app toglie i cookie dalla richiesta, quindi Python non
+  vede mai il token che il browser conserva. Lo legge allora questo
+  componente, dentro il browser, e lo consegna all'app come valore.
+
+  Tre azioni, decise da Python con l'argomento "azione":
+    leggi     manda all'app il token conservato, o "" se non c'e'. Una
+              volta sola per montaggio: ogni invio fa ripartire lo script.
+    scrivi    conserva il token. Nessun invio, nessun giro in piu'.
+    cancella  toglie il token. Nessun invio.
+
+  Il token sta in localStorage e, di scorta, in un cookie. localStorage
+  perche' Safari accorcia a sette giorni i cookie scritti da JavaScript; il
+  cookie perche' e' dove lo teneva la versione precedente, cosi' chi aveva
+  gia' scelto "Resta connesso" rientra senza rifare niente, e perche' fa da
+  riserva dove localStorage e' bloccato. Il componente sta sulla stessa
+  origine dell'app, quindi vede lo stesso localStorage e, dalla finestra in
+  cima, gli stessi cookie.
+*/
+(function () {
+  var inviato = false;
+  var ALFABETO = /^[A-Za-z0-9_-]+$/;
+
+  function manda(tipo, dati) {
+    var m = {isStreamlitMessage: true, type: tipo};
+    for (var k in (dati || {})) m[k] = dati[k];
+    window.parent.postMessage(m, "*");
+  }
+
+  function deposito() {
+    try { return window.localStorage; } catch (e) { return null; }
+  }
+
+  // Il documento su cui stanno i cookie del sito: quello in cima. Su
+  // Community Cloud l'app gira dentro una cornice della stessa origine.
+  function documento() {
+    try { if (window.top && window.top.document) return window.top.document; } catch (e) {}
+    try { if (window.parent && window.parent.document) return window.parent.document; } catch (e) {}
+    return document;
+  }
+
+  function sicuro() {
+    try {
+      return (window.top || window).location.protocol === "https:" ? "; Secure" : "";
+    } catch (e) { return ""; }
+  }
+
+  function leggi(chiave) {
+    var v = "";
+    try { var s = deposito(); if (s) v = s.getItem(chiave) || ""; } catch (e) {}
+    if (!v) {
+      try {
+        var trovato = documento().cookie.match(
+          new RegExp("(?:^|;\\s*)" + chiave + "=([^;]*)"));
+        if (trovato) v = decodeURIComponent(trovato[1]);
+      } catch (e) {}
+    }
+    return ALFABETO.test(v) ? v : "";
+  }
+
+  function scrivi(chiave, token, secondi) {
+    if (!ALFABETO.test(token || "")) return;
+    try { var s = deposito(); if (s) s.setItem(chiave, token); } catch (e) {}
+    try {
+      documento().cookie = chiave + "=" + token + "; Max-Age=" + (secondi | 0) +
+        "; Path=/; SameSite=Lax" + sicuro();
+    } catch (e) {}
+  }
+
+  function cancella(chiave) {
+    try { var s = deposito(); if (s) s.removeItem(chiave); } catch (e) {}
+    try {
+      documento().cookie = chiave + "=; Max-Age=0; Path=/; SameSite=Lax" + sicuro();
+    } catch (e) {}
+  }
+
+  window.addEventListener("message", function (ev) {
+    var d = ev.data;
+    if (!d || d.type !== "streamlit:render") return;
+    var a = d.args || {};
+    var chiave = ALFABETO.test(a.chiave || "") ? a.chiave : "rz_token";
+    if (a.azione === "scrivi") {
+      scrivi(chiave, a.token, a.secondi);
+    } else if (a.azione === "cancella") {
+      cancella(chiave);
+    } else if (a.azione === "leggi" && !inviato) {
+      inviato = true;
+      manda("streamlit:setComponentValue", {value: leggi(chiave), dataType: "json"});
+    }
+  });
+
+  manda("streamlit:componentReady", {apiVersion: 1});
+  manda("streamlit:setFrameHeight", {height: 0});
+})();
+</script>
+</body>
+</html>
