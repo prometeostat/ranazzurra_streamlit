@@ -1,218 +1,191 @@
 # Novità dell'app
 
-Le versioni hanno tre numeri: il primo cambia quando cambia il modo di usare
-l'app, il secondo quando arriva una funzione nuova, il terzo per le
-correzioni. La versione che stai usando è scritta in fondo al Profilo.
+Le modifiche di ogni versione, dalla più recente. Il numero di versione ha tre
+parti: la prima cambia con il modo di usare l'app, la seconda con l'arrivo di
+nuove funzioni, la terza con le correzioni. La versione in uso è indicata in
+fondo al Profilo.
 
-## 1.2.1 — 14/12/2026
+## 1.2.1 · 14/12/2026
 
-### Resta connesso, questa volta davvero
+### Resta connesso, nuova correzione
 
-Anche con la spunta **Resta connesso** l'app ti chiedeva spesso e-mail e
-password: bastava chiuderla, lasciare il telefono in tasca qualche minuto o
-riaprirla dall'icona sulla home. Il "ricordami" era scritto bene nel
-browser, ma sul server dove gira l'app non arrivava mai.
+La correzione della versione 1.1.0 non era sufficiente: anche con la spunta
+Resta connesso, l'app chiedeva di nuovo e-mail e password dopo la chiusura,
+dopo qualche minuto di inattività o all'apertura dall'icona sulla home.
+L'accesso restava salvato nel browser, ma non arrivava al server.
 
-Adesso arriva. Se hai spuntato Resta connesso, l'app ti riconosce da sola
-per 30 giorni dall'ultima volta che l'hai aperta, quindi se la usi anche
-solo ogni tanto non ti chiede più niente. Aprendola vedi per un istante
-"Un attimo…" e poi sei dentro. Potrebbe chiederti la password un'ultima
-volta, la prima che la apri dopo l'aggiornamento. Su iPhone conviene usarla
-dall'icona sulla home: aperta da Safari, se passa qualche settimana senza
-che la tocchi, Safari può dimenticarsi di te prima dei 30 giorni.
+Ora, con la spunta attiva, l'app ti riconosce per 30 giorni dall'ultimo
+utilizzo. All'apertura compare per un istante "Un attimo…" e la pagina si
+carica senza chiedere credenziali. Al primo accesso dopo l'aggiornamento la
+password potrebbe servire un'ultima volta.
 
-Vale per ogni dispositivo su cui entri con la spunta. Se usi un telefono o
-un computer non tuo, togli la spunta oppure, quando hai finito, premi
-**Esci**: così nel browser non resta niente.
+Su iPhone è preferibile aprire l'app dall'icona sulla home, perché Safari può
+cancellare l'accesso dopo circa una settimana di inutilizzo. La spunta vale per
+il singolo dispositivo: su un telefono o un computer non tuo lasciala
+disattivata oppure, al termine, premi Esci.
 
-## 1.2.0 — 30/11/2026
+## 1.2.0 · 30/11/2026
 
-### Le classifiche del circuito Aquasport
+### Classifiche del circuito Aquasport
 
-In **Cerca** c'è una voce nuova, **Aquasport**, fra Manifestazioni e
-Calcolatore. In alto trovi le giornate della stagione, con la spunta su
-quelle già nuotate, e tre classifiche.
+In Cerca, tra Manifestazioni e Calcolatore, è disponibile la voce Aquasport.
+In alto compaiono le giornate della stagione, con la spunta su quelle già
+disputate, e tre classifiche.
 
-*Società*: la classifica del circuito dopo la giornata che scegli, quindi
-puoi vedere anche com'era dopo la prima, la seconda e così via. Sotto ogni
-nome ci sono i punti giornata per giornata, e toccando la riga le partenze.
+Società mostra la classifica del circuito dopo la giornata selezionata, con i
+punti di ogni giornata sotto ciascun nome e il dettaglio delle partenze
+toccando la riga. Giornata riporta i nostri atleti con i punti della
+classifica assoluta, quelli di categoria e il totale; toccando un nome si
+vedono gare, tempi, posizioni e punti. Atleti somma i punti individuali su
+tutte le giornate, e dai bottoni in alto si apre la classifica di una singola
+giornata.
 
-*Giornata*: noi, atleta per atleta, con i punti della classifica assoluta,
-quelli della categoria e il totale. Toccando il tuo nome vedi le tue gare,
-con tempo, posizione e punti in tutte e due le classifiche.
+Il bottone Regole punti riassume il regolamento: da 10 punti al primo a 1 al
+nono, sia in classifica assoluta sia di categoria, al massimo due atleti per
+società in ogni classifica, punteggio doppio per le staffette.
 
-*Atleti*: la nostra classifica sommata su tutte le giornate, con i punti di
-ogni giornata sotto il nome. Dai bottoni in alto si apre la classifica di
-una giornata.
+### Segni accanto ai tempi
 
-Il bottone **Regole punti** spiega come si contano: dieci punti al primo
-fino a uno al nono, due volte (assoluta e categoria), al massimo due atleti
-per società in ogni classifica, staffette a punteggio doppio.
+In Cerca > Manifestazioni ogni tempo è accompagnato da un segno: 🔥 personale,
+📈 miglior tempo delle ultime tre stagioni, 🆕 prima volta in quella gara e in
+quella vasca. Il confronto considera tutte le manifestazioni precedenti a
+parità di gara e vasca; con il filtro sulle sole gare ufficiali FIN, solo
+quelle.
 
-### Accanto ai tempi, i tuoi segni
+### Più pre-iscrizioni aperte in Agenda
 
-In **Cerca > Manifestazioni**, accanto a ogni tempo, un segno dice com'è
-andata rispetto al passato: 🔥 è un personale, 📈 è il miglior tempo delle
-ultime tre stagioni, 🆕 è la prima volta che nuoti quella gara in quella
-vasca. Il confronto è con tutte le manifestazioni precedenti, a parità di
-gara e vasca; se scegli solo le gare ufficiali FIN, vale solo con quelle.
+Quando sono aperte più pre-iscrizioni, l'Agenda ne mostra fino a tre: la più
+urgente in evidenza, le altre in righe compatte con il bottone Vai. In testa
+quelle ancora da decidere, in ordine di scadenza; in fondo quelle completate o
+scadute. Il nome della manifestazione rimanda al sito ufficiale o, in
+mancanza, al programma.
 
-### Le pre-iscrizioni aperte, tutte insieme
+### Manifestazioni rimosse dal calendario
 
-Quando le pre-iscrizioni aperte sono più d'una, l'**Agenda** te le mostra
-tutte, fino a tre: la più urgente in grande, le altre in righe più basse con
-il bottone **Vai**. Vengono prima quelle su cui devi ancora decidere,
-ordinate per scadenza; quelle già fatte o scadute vanno in fondo. Il nome
-della manifestazione porta al suo sito, o al programma se il sito non c'è.
-
-### Una manifestazione tolta dal calendario sparisce subito
-
-Se una manifestazione viene tolta dal calendario, l'Agenda se ne accorge
-entro un minuto. E se arrivi a Iscriviti da un collegamento vecchio, l'app
-te lo dice invece di aprirti un'altra manifestazione.
+Una manifestazione tolta dal calendario scompare dall'Agenda entro un minuto.
+Se si arriva a Iscriviti da un link non più valido, l'app lo segnala invece di
+aprire un'altra manifestazione.
 
 ### Per allenatori e amministratore
 
-In **Gestione > Iscrizioni gare** la tabella si lavora come un foglio di
-calcolo: si aggiungono righe in fondo e si tolgono con il cestino. L'Excel
-che si scarica ha le colonne del portale federale, con l'ID della
-manifestazione e il codice FIN di ogni atleta, e l'ID FederNuoto si scrive
-in **Anagrafica manifestazioni**, dove adesso una manifestazione si può
-anche disattivare e riattivare. I risultati di ogni giornata del circuito
-si caricano da **Gestione > Aquasport**.
+In Gestione > Iscrizioni gare la tabella si modifica come un foglio di
+calcolo: le righe si aggiungono in fondo e si eliminano con il cestino.
+L'Excel esportato segue il tracciato del portale federale, con l'ID della
+manifestazione e il codice FIN di ogni atleta. L'ID FederNuoto si inserisce in
+Anagrafica manifestazioni, dove ora è possibile anche disattivare e riattivare
+una manifestazione. I risultati delle giornate Aquasport si caricano da
+Gestione > Aquasport.
 
-## 1.1.0 — 26/10/2026
+## 1.1.0 · 26/10/2026
 
-### Il calcolatore dei punteggi FIN
+### Calcolatore dei punteggi FIN
 
-In **Cerca** c'è il **Calcolatore**, e funziona nei due versi. *Calcolatore
-Punti*: scegli gara, vasca, sesso e categoria, scrivi il tempo in tre
-caselle (minuti, secondi, centesimi), premi **Calcola** e ti dice quanti
-punti vale. *Calcolatore Tempo*: scrivi il punteggio che vuoi e ti dice il
-tempo da nuotare.
+In Cerca è disponibile il Calcolatore, in due modalità. Calcolatore Punti
+restituisce il punteggio a partire da gara, vasca, sesso, categoria e tempo
+(minuti, secondi, centesimi). Calcolatore Tempo fa il percorso inverso: dato
+un punteggio, indica il tempo più lento che lo raggiunge.
 
-I tempi base sono quelli della tabella individuale FIN 2026/2027, quella
-vera, letta dal foglio federale: 1157 tempi base, 18 gare in vasca corta e
-17 in lunga, dalla M20 alla M100. Il tempo base vale 1000 punti esatti, e da
-lì il conto è una proporzione.
+I tempi base sono quelli della tabella individuale FIN 2026/2027: 1157 valori,
+18 gare in vasca corta e 17 in vasca lunga, dalla M20 alla M100. Il tempo base
+vale 1000 punti e gli altri punteggi sono in proporzione. Il calcolatore non
+usa il database, quindi funziona anche per tempi non ancora nuotati. Dove la
+tabella federale non riporta il tempo base (quasi sempre in M100, più un paio
+di gare a delfino in M95) l'app segnala che il punteggio non è calcolabile.
 
-Il calcolatore non guarda il database, quindi va bene anche per un tempo che
-non hai ancora nuotato, o per fare il conto a un amico di un'altra squadra.
-Se parti dal punteggio, il tempo che esce è il più lento che vale ancora
-quei punti: un centesimo più piano e si scende sotto.
+### Preferiti salvati
 
-Qualche casella della tabella federale è vuota per davvero (quasi tutte M100,
-e un paio di M95 nella farfalla): in quei casi il punteggio non si calcola e
-l'app lo dice, invece di inventare un numero.
+Le stelle assegnate agli atleti ora sono salvate in modo permanente: restano
+dopo l'uscita, al prossimo accesso e anche da un altro dispositivo. In
+precedenza si perdevano alla scadenza della sessione. L'elenco nel Profilo
+include anche gli atleti che non hanno ancora gareggiato nella stagione, così
+la stella si può sempre togliere.
 
-### I preferiti restano
+### Resta connesso
 
-Le stelle che metti agli atleti adesso sono salvate sul serio. Prima
-duravano quanto la sessione, e la sessione finisce da sola appena l'app
-resta ferma un po': le ritrovavi sparite senza aver fatto niente. Adesso le
-ritrovi anche dal telefono, dopo essere uscito e al prossimo accesso.
-L'elenco nel Profilo mostra anche chi quest'anno non ha ancora gareggiato,
-che prima spariva dalla pagina portandosi via pure il modo di togliergli la
-stella.
+La spunta Resta connesso mantiene l'accesso per trenta giorni, rinnovati a
+ogni apertura, anche quando l'app si apre dall'icona sulla home. Il bottone
+Esci chiude la sessione in modo definitivo.
 
-### Resta connesso funziona davvero
+### Scadenza delle pre-iscrizioni
 
-La spunta "resta connesso" c'era già ma non teneva: chi apriva l'app
-dall'icona sulla home si ritrovava la schermata di accesso ogni volta, e
-bastava che l'app restasse ferma qualche minuto per dover rientrare.
-Adesso tiene per trenta giorni e si rinnova ogni volta che apri, quindi se
-la usi anche solo ogni tanto non ti chiede più niente. Uscendo con il
-bottone Esci, invece, esce davvero.
+In cima all'Agenda una fascia indica la data entro cui comunicare le gare per
+la prossima manifestazione: gialla finché c'è margine, rossa negli ultimi
+giorni, azzurra se la pre-iscrizione è già fatta, e in quel caso con il
+termine per eventuali modifiche.
 
-### La scadenza delle pre-iscrizioni, sempre in vista
+La data indicata è **il giorno prima dell'apertura ufficiale delle
+iscrizioni**, non la chiusura: entro quel giorno gli allenatori raccolgono le
+adesioni da caricare sul portale federale. Le modifiche successive restano
+possibili dall'app, ma l'iscrizione potrebbe essere già stata inviata, e in
+quel caso va avvisato l'allenatore. Per il 9° Trofeo Città di Belluno del 21
+novembre la data era il 30 ottobre.
 
-In alto nell'**Agenda** c'è una fascia con la data entro cui dare le tue
-gare per la prossima manifestazione. È gialla finché c'è tempo, diventa
-rossa negli ultimi giorni, e se ti sei già pre-iscritto diventa azzurra e
-ti dice solo fino a quando puoi cambiare idea.
+La stessa data compare anche in cima a Iscriviti e a Modifica. In precedenza lì
+era indicato solo il termine ultimo per le modifiche, due settimane più tardi,
+che poteva far pensare di avere più tempo; ora resta riportato sotto, in
+secondo piano.
 
-Attenzione a quale data è: **è il giorno prima dell'apertura ufficiale
-delle iscrizioni**, non la chiusura. Quel giorno gli allenatori devono
-avere le adesioni in mano per portarle sul portale federale. Dopo puoi
-ancora cambiare qualcosa dall'app, ma l'iscrizione vera potrebbe essere
-già partita: in quel caso avvisa i coach. Per il 9° Trofeo Città di
-Belluno del 21 novembre la data è il **30 ottobre**.
+## 1.0.0 · 14/10/2026
 
-La stessa data adesso è anche in cima a **Iscriviti** e a **Modifica**, con
-le stesse parole. Prima lì trovavi solo il termine ultimo per cambiare, che
-cade due settimane dopo: era facile leggerlo e credere di avere tempo. Ora
-in grande c'è la data che conta, e l'altra resta scritta sotto.
+### Iscrizioni alle gare
 
-## 1.0.0 — 14/10/2026
+In Cerca la prima voce è Iscrizioni, con tre funzioni: Iscriviti per scegliere
+le gare, Modifica per cambiarle, Vedi le mie iscrizioni per consultare quelle
+in corso e quelle passate.
 
-### Ti iscrivi alle gare da qui
+In Iscriviti si sceglie la manifestazione e si selezionano le gare. Il campo
+del tempo è precompilato con il personale sulla stessa distanza e nella stessa
+vasca: si può modificare e, se lasciato vuoto, vale il personale. Se la
+manifestazione prevede un
+limite di gare individuali, le caselle in eccesso si disattivano. Per le
+staffette si indica solo la disponibilità: composizione e frazioni le decide
+l'allenatore, e non rientrano nel limite.
 
-In **Cerca** la prima voce è **Iscrizioni**, sopra Atleta. Da lì si fa tutto,
-con tre porte: *Iscriviti* per scegliere le gare, *Modifica* per tornare a
-cambiarle, *Vedi le mie iscrizioni* per guardare quello che hai fatto, anche
-di anni fa.
+Modifica elenca le manifestazioni ancora da disputare in cui si hanno gare;
+quelle con il termine scaduto restano visibili in sola lettura, con la data di
+scadenza. Vedi le mie iscrizioni mostra prima le gare da nuotare, dalla più
+vicina, poi lo storico, e per ogni gara lo stato: iscritto, disponibilità per
+le staffette, nuotata. In Agenda ogni manifestazione aperta ha il bottone
+Iscriviti.
 
-In *Iscriviti* scegli la manifestazione e spunti le gare. Nel campo del tempo
-trovi già il tuo personale sulla stessa distanza e nella stessa vasca: lo puoi
-cambiare, e se lo lasci vuoto vale quello. Dove la manifestazione pone un
-limite di gare individuali, le caselle in più si spengono da sole.
+### Termini per le adesioni
 
-Le staffette sono un elenco a parte: lì dai solo la disponibilità, squadre e
-frazioni le decide l'allenatore, e non contano nel limite.
+Le adesioni si raccolgono da 30 giorni prima dell'apertura ufficiale fino al
+giorno prima della chiusura; l'ultimo giorno serve alla squadra per il
+caricamento sul portale federale. La data di riferimento è sempre visibile
+sopra l'elenco delle gare: fino a quel giorno le scelte si possono modificare,
+dopo restano in sola lettura. Per correzioni fuori termine occorre rivolgersi
+all'amministratore.
 
-*Modifica* propone solo le manifestazioni che devi ancora nuotare e in cui hai
-davvero delle gare. Se il termine è passato le trovi lo stesso, ma in sola
-lettura e con scritto quand'era la scadenza, così non ti chiedi dove sono
-finite.
+### Programma delle gare
 
-*Vedi le mie iscrizioni* mette in cima quelle da nuotare, dalla più vicina, e
-sotto lo storico dalla più recente. Ogni gara porta il suo stato: iscritto,
-disponibilità data per le staffette, oppure nuotata quando il tempo c'è già.
+Le gare hanno ora giornata e fascia oraria (mattino, pomeriggio, sera) e, in
+iscrizione e in Cerca > Manifestazioni, sono raggruppate nell'ordine di
+svolgimento. Per le manifestazioni passate senza programma l'elenco resta
+invariato.
 
-In **Agenda**, accanto a ogni manifestazione aperta, c'è il bottone
-*Iscriviti*.
+### Gare ufficiali e non ufficiali
 
-### Fino a quando puoi decidere
-
-Le adesioni si raccolgono dai 30 giorni prima dell'apertura ufficiale fino al
-**giorno prima** della chiusura: l'ultimo giorno serve alla squadra per
-portare le adesioni sul portale federale. La data che conta è quella scritta
-in grande sopra l'elenco delle gare, ed è sempre in vista: entro quel giorno
-fai e disfi, dal giorno dopo si guarda e basta. Per una correzione fuori
-tempo c'è l'amministratore.
-
-### Quando si nuota
-
-Le gare di una manifestazione ora hanno la loro giornata e la loro fascia
-oraria: mattino, pomeriggio, sera. In iscrizione e in **Cerca ›
-Manifestazioni** le trovi raggruppate nell'ordine in cui si nuotano, così si
-capisce al volo cosa c'è prima e cosa dopo. Sulle manifestazioni vecchie il
-programma non c'è e l'elenco resta com'era.
-
-### Gare ufficiali e non
-
-Un filtro a tre scelte distingue le manifestazioni del calendario federale
-dal resto: circuito Aquasport, traversate in acque libere, gare sociali. Lo
-trovi nella scheda atleta, nei confronti, nelle classifiche e in agenda. I
-tempi restano tutti a database, cambia solo cosa si guarda.
+Un filtro a tre opzioni distingue le manifestazioni del calendario federale
+dalle altre (circuito Aquasport, acque libere, gare sociali). È presente nella
+scheda atleta, nei confronti, nelle classifiche e in Agenda. Il filtro agisce
+solo sulla visualizzazione: tutti i tempi restano archiviati.
 
 ### Certificato medico
 
-Nel **Profilo** c'è la scadenza del tuo certificato, con un colore che dice
-come stai messo: verde se è in regola, giallo quando manca meno di due mesi,
-rosso se è scaduto. La data la registra l'amministratore.
+Il Profilo mostra la scadenza del certificato medico con un indicatore a
+colori: verde se valido, giallo a meno di due mesi dalla scadenza, rosso se
+scaduto. La data è registrata dall'amministratore.
 
-### Nelle classifiche il pari merito è pari merito
+### Pari merito nelle classifiche
 
-Due atleti con lo stesso tempo al centesimo stanno nella stessa posizione, e
-in elenco ci finiscono tutti e due: prima uno dei due si ritrovava un posto
-più sotto, e se il pari merito cadeva sull'ultima riga mostrata il secondo
-spariva del tutto.
+Gli atleti con lo stesso tempo al centesimo occupano la stessa posizione e
+compaiono entrambi in elenco. In precedenza uno dei due risultava una
+posizione più in basso o, sull'ultima riga visibile, non compariva affatto.
 
-### Altro
+### Altre modifiche
 
-- Nella scheda atleta un interruttore sceglie se vedere tutte le gare
-  nuotate o solo il miglior tempo di ogni stagione.
-- L'agenda guarda 75 giorni avanti, così in elenco c'è quello su cui si può
-  ancora decidere qualcosa.
-- Questa pagina: da qui in avanti ogni versione racconta cosa è cambiato.
+Nella scheda atleta un interruttore permette di vedere tutte le gare nuotate
+o solo il miglior tempo di ogni stagione. L'Agenda copre i 75 giorni
+successivi. Da questa versione la pagina Novità descrive le modifiche di ogni
+rilascio.
