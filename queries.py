@@ -742,6 +742,22 @@ WHERE co.is_deleted = FALSE
 ORDER BY co.start_date DESC
 """
 
+# Le manifestazioni in cui c'e' l'atleta, iscritto o con il tempo: una riga
+# per manifestazione. Serve ai pallini del calendario dell'Agenda (pieno se
+# ci sei, vuoto se no) e alle parole dei riassunti. Niente filtro di date:
+# il calendario va dal 2003 a oggi e oltre, e le righe sono poche.
+# %s: athlete_id
+MY_COMPETITIONS_SQL = """
+SELECT
+    r.competition_id         AS comp_id,
+    COUNT(*)                 AS mie_gare,
+    COUNT(ar.final_time)     AS miei_tempi
+FROM athlete_races ar
+JOIN races r ON r.id = ar.race_id AND r.is_deleted = FALSE
+WHERE ar.athlete_id = %s AND ar.is_deleted = FALSE
+GROUP BY r.competition_id
+"""
+
 # Anagrafica completa, comprese le disattivate.
 COMPETITIONS_ADMIN_SQL = """
 SELECT

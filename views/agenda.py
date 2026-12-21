@@ -4,6 +4,11 @@ views/agenda.py — calendario delle manifestazioni.
 A database ci sono solo le manifestazioni dove abbiamo gareggiato, perche'
 arrivano dallo scraper dei risultati: il passato e' pieno, il futuro si
 popola a mano dall'Anagrafica manifestazioni.
+
+Due viste sotto la fascia delle pre-iscrizioni: Calendario (dalla 1.3.0, la
+prima che si vede), un mese alla volta con il riassunto del giorno toccato,
+disegnato da views/_calendario.py; ed Elenco, la pagina di prima, con In
+programma e Concluse.
 """
 from __future__ import annotations
 
@@ -17,6 +22,8 @@ import auth
 import crud
 import data
 import season as season_mod
+import theme
+from views import _calendario
 from views._common import (apply_fin, inline_filters, nome_collegato,
                            page_header, season_year)
 
@@ -171,6 +178,45 @@ def fascia_pre_iscrizione() -> None:
 
 
 fascia_pre_iscrizione()
+
+# ── Calendario o elenco ───────────────────────────────────────────
+VISTE = ("Calendario", "Elenco")
+_ULTIMA = "agenda_vista_ultima"
+st.session_state.setdefault(_ULTIMA, VISTE[0])
+if st.session_state.get("agenda_vista") not in VISTE:
+    st.session_state["agenda_vista"] = st.session_state[_ULTIMA]
+
+
+def _tieni_vista() -> None:
+    """Il selettore si spegne ritoccando la voce accesa: qui una vista ci
+    vuole sempre, quindi si resta su quella di prima."""
+    v = st.session_state.get("agenda_vista")
+    if v in VISTE:
+        st.session_state[_ULTIMA] = v
+    else:
+        st.session_state["agenda_vista"] = st.session_state[_ULTIMA]
+
+
+with st.container(key="agenda_vista_box"):
+    st.segmented_control("Vista", VISTE, key="agenda_vista",
+                         on_change=_tieni_vista,
+                         label_visibility="collapsed")
+VISTA = st.session_state.get("agenda_vista") or st.session_state[_ULTIMA]
+
+if VISTA == "Calendario":
+    # Il periodo qui lo decidono le frecce del mese: resta solo il filtro
+    # delle gare ufficiali, che vale anche per i pallini.
+    inline_filters("agenda", pool=False, periodo=False)
+    _io = auth.current_user() or {}
+    _aid = _io.get("athlete_id")
+    _tutte = apply_fin(data.load_agenda(season_mod.ALL)).copy()
+    _calendario.disegna(
+        _tutte,
+        data.load_mie_manifestazioni(int(_aid)) if _aid is not None else {},
+        atleta=_aid is not None, sola_lettura=auth.sola_lettura(),
+        css=theme.variabili_css(), font=theme.FONT_URL, oggi=OGGI)
+    st.stop()
+
 inline_filters("agenda", pool=False)
 
 sy = season_year()

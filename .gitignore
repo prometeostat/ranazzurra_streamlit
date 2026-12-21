@@ -36,6 +36,10 @@
 !componenti/
 !componenti/browser_token/
 !componenti/browser_token/index.html
+# Il calendario dell'Agenda (views/_calendario.py): senza, la vista
+# Calendario resta vuota.
+!componenti/calendario/
+!componenti/calendario/index.html
 
 # ── Quello che l'app legge mentre gira ────────────────────────────
 # CHANGELOG.md non e' documentazione: lo legge `version.changelog()` e lo

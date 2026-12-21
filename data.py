@@ -21,7 +21,7 @@ from queries import (
     SEASONS_SQL, SEASON_META_SQL, SPLITS_BY_EVENT_SQL, SPLITS_SQL, TREND_SQL,
     ATHLETE_CERTIFICATE_SQL, con_fin,
     AQUASPORT_CARICATE_SQL, AQUASPORT_CLUB_SQL, AQUASPORT_GIORNATE_SQL,
-    AQUASPORT_RISULTATI_SQL, AQUASPORT_TABELLA_SQL,
+    AQUASPORT_RISULTATI_SQL, AQUASPORT_TABELLA_SQL, MY_COMPETITIONS_SQL,
 )
 
 TTL = 3600
@@ -407,6 +407,18 @@ def load_agenda(season_year: int) -> pd.DataFrame:
     start, end = season_mod.bounds(season_year)
     df = query_df(AGENDA_SQL, (start, end))
     return _num(df, ("comp_id", "nostre_gare", "nostri_atleti"))
+
+
+@st.cache_data(ttl=TTL_AGENDA, show_spinner=False)
+def load_mie_manifestazioni(athlete_id: int) -> dict[int, int]:
+    """comp_id -> quante righe ha l'atleta in quella manifestazione,
+    iscrizioni e tempi insieme. TTL dell'Agenda: dopo un Salva la cache la
+    svuota comunque crud."""
+    df = query_df(MY_COMPETITIONS_SQL, (int(athlete_id),))
+    if df.empty:
+        return {}
+    return {int(r["comp_id"]): int(r["mie_gare"] or 0)
+            for r in df.to_dict("records")}
 
 
 def scadenza_certificato(athlete_id: int):

@@ -454,7 +454,7 @@ def _sync(src: str, dst: str) -> None:
 
 def inline_filters(prefix: str = "pg", pool: bool = True,
                    strokes: bool = False, fin: bool = True,
-                   on_fin=None) -> None:
+                   on_fin=None, periodo: bool = True) -> None:
     """
     Periodo (All Time o singola stagione), vasca, manifestazioni ufficiali e,
     dove serve, tipo di gara. Usa chiavi proprie e ricopia la scelta in
@@ -464,19 +464,23 @@ def inline_filters(prefix: str = "pg", pool: bool = True,
 
     on_fin e' un callback in piu' per chi deve reagire al cambio di filtro
     (la pagina Manifestazioni, che butta via la tabella aperta).
-    """
-    cols = st.columns([3, 4] if pool else [1])
-    seasons = data.load_seasons()
-    options = [season_mod.ALL] + seasons
-    cur = season_year()
-    if cur not in options:
-        options = [cur] + options
 
-    k_season = f"{prefix}_season"
-    st.session_state[k_season] = cur        # tiene allineato il widget
-    cols[0].selectbox("Periodo", options=options, key=k_season,
-                      format_func=season_mod.label,
-                      on_change=_sync, args=(k_season, "season_year"))
+    periodo=False toglie la scelta della stagione: serve al calendario
+    dell'Agenda, dove il periodo lo decidono le frecce del mese.
+    """
+    cols = st.columns([3, 4] if pool else [1]) if (periodo or pool) else []
+    if periodo:
+        seasons = data.load_seasons()
+        options = [season_mod.ALL] + seasons
+        cur = season_year()
+        if cur not in options:
+            options = [cur] + options
+
+        k_season = f"{prefix}_season"
+        st.session_state[k_season] = cur        # tiene allineato il widget
+        cols[0].selectbox("Periodo", options=options, key=k_season,
+                          format_func=season_mod.label,
+                          on_change=_sync, args=(k_season, "season_year"))
 
     if pool:
         k_pool = f"{prefix}_pool"

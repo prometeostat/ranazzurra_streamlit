@@ -5,6 +5,27 @@ parti: la prima cambia con il modo di usare l'app, la seconda con l'arrivo di
 nuove funzioni, la terza con le correzioni. La versione in uso è indicata in
 fondo al Profilo.
 
+## 1.3.0 · 21/12/2026
+
+### Agenda con il calendario
+
+L'Agenda si apre ora sul calendario del mese. Ogni manifestazione è
+segnata da un pallino sotto i suoi giorni: teal per le gare FIN, oro per il
+circuito Aquasport, grigio per le non ufficiali. Il pallino è pieno quando
+ci sei anche tu, iscritto o con un tempo, vuoto altrimenti. Si cambia mese
+con le frecce o scorrendo col dito; toccando il nome del mese si torna a
+oggi.
+
+Toccando un giorno compare il riassunto delle manifestazioni di quel
+giorno. Per quelle da nuotare indica il termine della pre-iscrizione o le
+gare già scelte e porta alla pre-iscrizione; se le pre-iscrizioni non sono
+ancora aperte o sono già chiuse lo indica, e chi è già iscritto viene
+portato a Le mie iscrizioni. Per quelle passate indica quanti di noi hanno
+gareggiato e porta ai risultati, gli stessi di Cerca > Manifestazioni.
+
+L'elenco di prima resta disponibile con il selettore Elenco in cima alla
+pagina.
+
 ## 1.2.2 · 21/12/2026
 
 ### Pre-iscrizione con un solo bottone

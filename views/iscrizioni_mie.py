@@ -54,6 +54,12 @@ def _etichetta(comp_id: int) -> str:
     return f"{giorno} · {r['manifestazione']}{coda}"
 
 
+# Si arriva dal calendario dell'Agenda, dal riassunto di una manifestazione
+# con le iscrizioni gia' chiuse: si apre direttamente quella.
+_da_agenda = st.session_state.pop("mie_da_agenda", None)
+if _da_agenda is not None and int(_da_agenda) in ELENCO:
+    st.session_state["mie_manif"] = int(_da_agenda)
+
 comp_id = st.selectbox("Manifestazione", list(ELENCO), index=None,
                        format_func=_etichetta, key="mie_manif",
                        placeholder="Scegli una manifestazione…")

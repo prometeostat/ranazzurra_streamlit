@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>calendario</title>
+<style id="radice"></style>
+<style>
+/*
+  Il calendario dell'Agenda. Colori e font arrivano dall'app (argomenti
+  "css" e "font"), cosi' tema chiaro e scuro restano quelli di theme.py.
+*/
+html, body { margin:0; padding:0; background:transparent; }
+body {
+  font-family:'Barlow', system-ui, sans-serif; color:var(--white);
+  -webkit-tap-highlight-color:transparent; overflow:hidden;
+}
+button { font:inherit; color:inherit; background:none; border:0; padding:0;
+         cursor:pointer; }
+button:focus-visible, .scheda:focus-visible {
+  outline:2px solid var(--teal); outline-offset:2px; }
+
+.mese {
+  background:var(--glass); border:1px solid var(--border);
+  border-radius:22px; padding:14px 10px 12px; user-select:none;
+  touch-action:pan-y;
+}
+.testa { display:flex; align-items:center; justify-content:space-between;
+         padding:0 6px 8px; }
+.freccia { width:40px; height:40px; border-radius:50%; font-size:22px;
+           line-height:1; color:var(--white); }
+.freccia:hover { background:var(--glass2); }
+.titolo { font-family:'Barlow Condensed', sans-serif; font-weight:600;
+          font-size:21px; letter-spacing:0.5px; padding:6px 12px;
+          border-radius:12px; }
+.titolo:hover { background:var(--glass2); }
+.titolo small { display:block; font-size:11px; font-weight:400;
+                letter-spacing:1.5px; color:var(--muted);
+                text-transform:uppercase; }
+
+.griglia { display:grid; grid-template-columns:repeat(7, 1fr);
+           row-gap:4px; }
+.sett { font-family:'Barlow Condensed', sans-serif; font-size:12px;
+        letter-spacing:2px; color:var(--muted); text-align:center;
+        padding:4px 0 8px; }
+.giorno {
+  position:relative; height:46px; margin:0 auto; width:100%; max-width:52px;
+  border-radius:16px; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:3px;
+  font-family:'Barlow Condensed', sans-serif; font-size:19px;
+  font-weight:600;
+}
+.giorno:hover { background:var(--glass2); }
+.giorno.fuori { color:var(--muted); opacity:0.55; font-weight:400; }
+.giorno.oggi { box-shadow:inset 0 0 0 1.5px var(--teal); }
+.giorno.scelto { background:var(--teal); color:var(--bg1); opacity:1; }
+.giorno.scelto:hover { background:var(--teal); }
+.numero { line-height:1; }
+.pallini { display:flex; gap:3px; height:7px; }
+.pallino { width:7px; height:7px; border-radius:50%; box-sizing:border-box; }
+.pallino.vuoto { background:transparent !important; border:1.5px solid; }
+.giorno.scelto .pallino { box-shadow:0 0 0 1.5px var(--bg1); }
+
+.fin { background:var(--teal); border-color:var(--teal); color:var(--teal); }
+.aquasport { background:var(--gold); border-color:var(--gold); color:var(--gold); }
+.altro { background:var(--muted); border-color:var(--muted); color:var(--muted); }
+
+.legenda { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 14px;
+           margin-top:10px; font-family:'Barlow Condensed', sans-serif;
+           font-size:12px; letter-spacing:0.5px; color:var(--muted); }
+.legenda span { display:inline-flex; align-items:center; gap:5px; }
+.legenda .pallino { display:inline-block; }
+
+.sezione { display:flex; align-items:center; gap:8px; margin:18px 2px 10px;
+           font-family:'Barlow Condensed', sans-serif; font-weight:600;
+           font-size:18px; color:var(--sky); }
+.sezione::before { content:""; width:4px; height:20px; border-radius:2px;
+                   background:var(--sky); }
+
+.scheda {
+  display:block; width:100%; text-align:left; box-sizing:border-box;
+  background:var(--glass); border:1px solid var(--border);
+  border-radius:20px; padding:14px 16px; margin-bottom:10px;
+}
+.scheda.vai:hover { border-color:var(--teal); }
+.scheda:not(.vai) { cursor:default; }
+.etichetta { display:inline-block; font-family:'Barlow Condensed', sans-serif;
+             font-weight:600; font-size:12px; letter-spacing:2px;
+             padding:3px 9px; border-radius:8px; background:var(--glass2); }
+.etichetta.fin, .etichetta.aquasport, .etichetta.altro { background:var(--glass2); }
+.nome { font-family:'Barlow Condensed', sans-serif; font-weight:700;
+        font-size:21px; line-height:1.15; margin:8px 0 4px; }
+.date { font-family:'Barlow Condensed', sans-serif; font-size:16px;
+        color:var(--teal); }
+.stato { font-size:14px; color:var(--muted); margin-top:6px; line-height:1.35; }
+.stato.urgente { color:var(--gold); }
+.azione { display:block; margin-top:10px; font-family:'Barlow Condensed', sans-serif;
+          font-weight:600; font-size:16px; letter-spacing:0.5px;
+          color:var(--teal); }
+.vuoto-giorno { font-size:14px; color:var(--muted); padding:2px 4px 8px; }
+.prossima { display:inline-block; margin-top:8px; color:var(--teal);
+            font-family:'Barlow Condensed', sans-serif; font-weight:600;
+            font-size:16px; text-align:left; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/*
+  Componente di Streamlit senza strumenti di build, come browser_token: il
+  protocollo dei componenti v1 e' fatto di messaggi postMessage verso la
+  pagina che lo ospita (componentReady, setFrameHeight, setComponentValue).
+
+  Mese, frecce, scorrimento col dito e scelta del giorno girano tutti qui
+  dentro, senza disturbare l'app: niente giri di Python a ogni tocco.
+  All'app si manda un valore solo quando si tocca il riassunto di una
+  manifestazione che porta da qualche parte: {azione, comp_id, n}, con n
+  diverso a ogni tocco perche' due tocchi uguali restino due richieste.
+
+  Mese e giorno scelto stanno in sessionStorage: tornando in Agenda da
+  Iscriviti o dai risultati si ritrova il calendario dove lo si era
+  lasciato. Gli eventi, gia' filtrati e con le parole pronte, li prepara
+  views/_calendario.py: qui si disegna e basta.
+*/
+(function () {
+  var MESI = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
+              "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
+  var MESI_BREVI = ["gen", "feb", "mar", "apr", "mag", "giu",
+                    "lug", "ago", "set", "ott", "nov", "dic"];
+  var SETTIMANA = ["LUN", "MAR", "MER", "GIO", "VEN", "SAB", "DOM"];
+  var TIPI = {fin: "FIN", aquasport: "AQUASPORT", altro: "NON UFFICIALE"};
+  var CHIAVE = "rz_agenda_calendario";
+
+  var eventi = [], perGiorno = {}, oggi = null, stato = null, fontMesso = "";
+
+  function manda(tipo, dati) {
+    var m = {isStreamlitMessage: true, type: tipo};
+    for (var k in (dati || {})) m[k] = dati[k];
+    window.parent.postMessage(m, "*");
+  }
+
+  function altezza() {
+    manda("streamlit:setFrameHeight",
+          {height: Math.ceil(document.documentElement.scrollHeight)});
+  }
+
+  // ── Date senza fusi orari: solo anno, mese e giorno ─────────────
+  function iso(a, m, g) {
+    return a + "-" + (m < 9 ? "0" : "") + (m + 1) + "-" + (g < 10 ? "0" : "") + g;
+  }
+  function daIso(s) {
+    var p = String(s).split("-");
+    return {a: +p[0], m: +p[1] - 1, g: +p[2]};
+  }
+  function piuGiorni(s, n) {
+    var d = daIso(s), t = new Date(Date.UTC(d.a, d.m, d.g + n));
+    return iso(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate());
+  }
+  function intervallo(ev) {
+    var a = daIso(ev.inizio), b = daIso(ev.fine || ev.inizio);
+    if (ev.inizio === (ev.fine || ev.inizio))
+      return a.g + " " + MESI_BREVI[a.m] + " " + a.a;
+    if (a.m === b.m && a.a === b.a)
+      return a.g + "–" + b.g + " " + MESI_BREVI[a.m] + " " + a.a;
+    return a.g + " " + MESI_BREVI[a.m] + " – " + b.g + " " + MESI_BREVI[b.m] + " " + b.a;
+  }
+  function esteso(s) {
+    var d = daIso(s);
+    return d.g + " " + MESI[d.m].toLowerCase() + " " + d.a;
+  }
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c];
+    });
+  }
+
+  // ── Stato: mese mostrato e giorno scelto ────────────────────────
+  function deposito() { try { return window.sessionStorage; } catch (e) { return null; } }
+  function carica() {
+    try {
+      var s = deposito(), v = s && JSON.parse(s.getItem(CHIAVE) || "null");
+      if (v && typeof v.a === "number" && typeof v.m === "number" && v.scelto) return v;
+    } catch (e) {}
+    var o = daIso(oggi);
+    return {a: o.a, m: o.m, scelto: oggi};
+  }
+  function salva() {
+    try { var s = deposito(); if (s) s.setItem(CHIAVE, JSON.stringify(stato)); } catch (e) {}
+  }
+
+  function indicizza() {
+    perGiorno = {};
+    eventi.forEach(function (ev) {
+      var g = ev.inizio, fine = ev.fine && ev.fine >= ev.inizio ? ev.fine : ev.inizio;
+      for (var i = 0; i < 40 && g <= fine; i++) {
+        (perGiorno[g] = perGiorno[g] || []).push(ev);
+        g = piuGiorni(g, 1);
+      }
+    });
+  }
+
+  function vaiMese(delta) {
+    var m = stato.m + delta, a = stato.a + Math.floor(m / 12);
+    stato.m = ((m % 12) + 12) % 12; stato.a = a; salva(); disegna();
+  }
+  function scegli(giorno) {
+    var d = daIso(giorno);
+    stato.scelto = giorno; stato.a = d.a; stato.m = d.m; salva(); disegna();
+  }
+
+  // ── Disegno ─────────────────────────────────────────────────────
+  function pallini(lista) {
+    return lista.slice(0, 3).map(function (ev) {
+      return '<span class="pallino ' + ev.tipo + (ev.mio ? "" : " vuoto") + '"></span>';
+    }).join("");
+  }
+
+  function griglia() {
+    var primo = new Date(Date.UTC(stato.a, stato.m, 1));
+    var sposta = (primo.getUTCDay() + 6) % 7;          // lunedi' = 0
+    var html = SETTIMANA.map(function (s) { return '<div class="sett">' + s + "</div>"; }).join("");
+    for (var i = 0; i < 42; i++) {
+      var t = new Date(Date.UTC(stato.a, stato.m, 1 - sposta + i));
+      var g = iso(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate());
+      if (i >= 35 && t.getUTCMonth() !== stato.m && i % 7 === 0) break;   // sesta riga vuota
+      var lista = perGiorno[g] || [];
+      var cls = "giorno" + (t.getUTCMonth() !== stato.m ? " fuori" : "") +
+                (g === oggi ? " oggi" : "") + (g === stato.scelto ? " scelto" : "");
+      var detto = esteso(g) + (lista.length ? ", " + lista.length +
+                  (lista.length === 1 ? " manifestazione" : " manifestazioni") : "");
+      html += '<button class="' + cls + '" data-giorno="' + g + '" aria-label="' +
+              esc(detto) + '"' + (g === stato.scelto ? ' aria-pressed="true"' : "") + '>' +
+              '<span class="numero">' + t.getUTCDate() + '</span>' +
+              '<span class="pallini">' + pallini(lista) + "</span></button>";
+    }
+    return html;
+  }
+
+  function scheda(ev) {
+    var vai = !!ev.azione;
+    return '<' + (vai ? 'button' : 'div') + ' class="scheda' + (vai ? " vai" : "") + '"' +
+           (vai ? ' data-id="' + ev.id + '" data-azione="' + esc(ev.azione) + '"' : "") + '>' +
+           '<span class="etichetta ' + ev.tipo + '" style="color:var(--' +
+           ({fin: "teal", aquasport: "gold", altro: "muted"}[ev.tipo] || "muted") + ')">' +
+           TIPI[ev.tipo] + "</span>" +
+           '<div class="nome">' + esc(ev.nome) + "</div>" +
+           '<div class="date">' + intervallo(ev) + "</div>" +
+           (ev.riga ? '<div class="stato' + (ev.urgente ? " urgente" : "") + '">' +
+                      esc(ev.riga) + "</div>" : "") +
+           (vai ? '<span class="azione">' + esc(ev.etichetta) + " ›</span>" : "") +
+           "</" + (vai ? "button" : "div") + ">";
+  }
+
+  function riassunto() {
+    var lista = perGiorno[stato.scelto] || [];
+    var html = '<div class="sezione">' +
+               (lista.length ? "Eventi " : "") + esteso(stato.scelto) + "</div>";
+    if (lista.length) return html + lista.map(scheda).join("");
+    html += '<div class="vuoto-giorno">Nessuna manifestazione in questo giorno.';
+    var dopo = eventi.filter(function (ev) { return ev.inizio > stato.scelto; })
+                     .sort(function (x, y) { return x.inizio < y.inizio ? -1 : 1; })[0];
+    if (dopo)
+      html += '<br><button class="prossima" data-salta="' + dopo.inizio + '">' +
+              "La prossima: " + esc(dopo.nome) + ", " + intervallo(dopo) + " ›</button>";
+    return html + "</div>";
+  }
+
+  function disegna() {
+    var app = document.getElementById("app");
+    app.innerHTML =
+      '<div class="mese" id="mese">' +
+        '<div class="testa">' +
+          '<button class="freccia" data-mese="-1" aria-label="Mese precedente">‹</button>' +
+          '<button class="titolo" data-oggi="1" aria-label="Torna a oggi">' +
+            MESI[stato.m] + " " + stato.a + "<small>tocca per tornare a oggi</small></button>" +
+          '<button class="freccia" data-mese="1" aria-label="Mese successivo">›</button>' +
+        "</div>" +
+        '<div class="griglia">' + griglia() + "</div>" +
+        '<div class="legenda">' +
+          '<span><i class="pallino fin"></i>FIN</span>' +
+          '<span><i class="pallino aquasport"></i>Aquasport</span>' +
+          '<span><i class="pallino altro"></i>Non ufficiali</span>' +
+          '<span>pieno: ci sei tu</span>' +
+        "</div>" +
+      "</div>" + riassunto();
+    altezza();
+  }
+
+  // ── Tocchi ──────────────────────────────────────────────────────
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-giorno],[data-mese],[data-oggi],[data-id],[data-salta]");
+    if (!el) return;
+    if (el.dataset.giorno) return scegli(el.dataset.giorno);
+    if (el.dataset.mese) return vaiMese(+el.dataset.mese);
+    if (el.dataset.oggi) return scegli(oggi);
+    if (el.dataset.salta) return scegli(el.dataset.salta);
+    if (el.dataset.id)
+      manda("streamlit:setComponentValue", {dataType: "json", value: {
+        azione: el.dataset.azione, comp_id: +el.dataset.id,
+        n: Date.now() + "-" + Math.random().toString(36).slice(2, 8)}});
+  });
+
+  // Scorrimento col dito sul mese: a sinistra il successivo, a destra il
+  // precedente. Solo se il gesto e' chiaramente orizzontale, per non
+  // rubare lo scorrimento della pagina.
+  var x0 = null, y0 = null;
+  document.addEventListener("touchstart", function (e) {
+    if (!e.target.closest("#mese")) { x0 = null; return; }
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+  }, {passive: true});
+  document.addEventListener("touchend", function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) vaiMese(dx < 0 ? 1 : -1);
+  }, {passive: true});
+
+  // ── Dall'app ────────────────────────────────────────────────────
+  window.addEventListener("message", function (e) {
+    var d = e.data || {};
+    if (d.type !== "streamlit:render") return;
+    var args = d.args || {};
+    document.getElementById("radice").textContent = args.css || "";
+    if (args.font && args.font !== fontMesso) {
+      var l = document.createElement("link");
+      l.rel = "stylesheet"; l.href = args.font; document.head.appendChild(l);
+      fontMesso = args.font;
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(altezza);
+    }
+    eventi = Array.isArray(args.eventi) ? args.eventi : [];
+    oggi = args.oggi || iso(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+    if (!stato) stato = carica();
+    indicizza();
+    disegna();
+  });
+
+  if (window.ResizeObserver) new ResizeObserver(altezza).observe(document.body);
+  manda("streamlit:componentReady", {apiVersion: 1});
+})();
+</script>
+</body>
+</html>

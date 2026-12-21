@@ -78,9 +78,10 @@ STROKE_COLORS = {
 # CSS
 # ══════════════════════════════════════════════════════════════════
 
-_FONTS = ('<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&'
-          'family=Barlow+Condensed:wght@300;400;600;700&'
-          'family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">')
+FONT_URL = ("https://fonts.googleapis.com/css2?family=Bebas+Neue&"
+            "family=Barlow+Condensed:wght@300;400;600;700&"
+            "family=Barlow:wght@300;400;500&display=swap")
+_FONTS = f'<link href="{FONT_URL}" rel="stylesheet">'
 
 _ROOT_DARK = """
 :root {
@@ -702,6 +703,40 @@ div[class*="st-key-riga_"] div[data-testid="stColumn"]:last-child {
 .isc-scadenza.fatta .isc-scadenza-lbl,
 .isc-scadenza.fatta .isc-scadenza-data { color:var(--teal); }
 
+/* ── Agenda: Calendario o Elenco ──
+   Il selettore a due voci in cima all'Agenda, a pillola come nelle app di
+   calendario: le due voci si dividono la riga, quella accesa e' piena. */
+.st-key-agenda_vista_box [data-testid="stButtonGroup"],
+.st-key-agenda_vista_box [data-testid="stElementContainer"] {
+    width:100% !important; max-width:100% !important;
+}
+.st-key-agenda_vista_box [role="radiogroup"] {
+    display:flex !important; flex-wrap:nowrap !important;
+    width:100% !important; max-width:none !important; gap:4px; padding:4px;
+    box-sizing:border-box; background:var(--glass);
+    border:1px solid var(--border); border-radius:999px;
+}
+.st-key-agenda_vista_box [role="radiogroup"] button {
+    flex:1 1 50% !important; min-width:0; max-width:none !important;
+    margin:0 !important;
+    border:none !important; border-radius:999px !important;
+    min-height:42px; background:transparent !important;
+    box-shadow:none !important;
+}
+.st-key-agenda_vista_box [role="radiogroup"] button p {
+    font-family:'Barlow Condensed',sans-serif; font-weight:600;
+    font-size:17px; letter-spacing:0.5px; white-space:nowrap;
+    color:var(--sky);
+}
+.st-key-agenda_vista_box [role="radiogroup"]
+    button[data-testid="stBaseButton-segmented_controlActive"] {
+    background:var(--teal) !important;
+}
+.st-key-agenda_vista_box [role="radiogroup"]
+    button[data-testid="stBaseButton-segmented_controlActive"] p {
+    color:var(--bg1) !important;
+}
+
 /* ── Esito del salvataggio ──
    La finestra che si apre dopo Salva: cerchio verde con la spunta, il
    messaggio grande e il nome della manifestazione. Verde solo qui, perche'
@@ -992,6 +1027,17 @@ def senza_tag(css: str) -> str:
     """
     return _COMMENTO_CSS.sub(
         lambda m: m.group(0).replace("<", "‹").replace(">", "›"), css)
+
+
+def variabili_css() -> str:
+    """
+    Il blocco :root con i colori del tema attivo.
+
+    Serve a chi disegna fuori dalla pagina, dentro la cornice di un
+    componente (il calendario dell'Agenda): li' il CSS dell'app non arriva,
+    e copiarsi i colori vorrebbe dire vederli divergere al primo ritocco.
+    """
+    return _ROOT_LIGHT if is_light() else _ROOT_DARK
 
 
 def inject_css() -> None:

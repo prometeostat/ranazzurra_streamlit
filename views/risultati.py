@@ -48,6 +48,13 @@ def _scorda() -> None:
 
 inline_filters("mf", pool=False, on_fin=_scorda)
 
+# Si arriva dal calendario dell'Agenda, toccando il riassunto di una
+# manifestazione passata: si apre direttamente quella, senza passare dal
+# menu e da Visualizza. Il calendario ha gia' portato il periodo sulla
+# stagione giusta. Si toglie subito dalla sessione, cosi' al prossimo giro
+# la pagina torna quella di sempre.
+_da_agenda = st.session_state.pop("mf_da_agenda", None)
+
 agenda = apply_fin(data.load_agenda(season_year())).copy()
 if not agenda.empty:
     agenda["start_date"] = pd.to_datetime(agenda["start_date"], errors="coerce")
@@ -67,6 +74,10 @@ if agenda.empty:
     st.stop()
 
 ELENCO = {int(r["comp_id"]): r for r in agenda.to_dict("records")}
+
+if _da_agenda is not None and int(_da_agenda) in ELENCO:
+    st.session_state["mf_scelta"] = int(_da_agenda)
+    st.session_state["mf_vista"] = int(_da_agenda)
 
 
 def _futura(r) -> bool:
