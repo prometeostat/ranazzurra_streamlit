@@ -5,6 +5,22 @@ parti: la prima cambia con il modo di usare l'app, la seconda con l'arrivo di
 nuove funzioni, la terza con le correzioni. La versione in uso è indicata in
 fondo al Profilo.
 
+## 1.2.2 · 21/12/2026
+
+### Pre-iscrizione con un solo bottone
+
+Il passaggio Rivedi e conferma è stato eliminato: molti atleti si fermavano
+lì convinti di aver già salvato, e la pre-iscrizione non veniva registrata.
+In Iscriviti e in Modifica ora c'è un unico bottone, Salva, che registra
+subito le gare scelte.
+
+Dopo il salvataggio si apre al centro dello schermo una finestra con il
+messaggio "Pre-iscrizione avvenuta con successo!" e l'elenco delle gare
+così come sono state registrate. Se sono state tolte tutte le gare, la
+finestra indica che la pre-iscrizione è stata annullata. Gli eventuali
+errori, per esempio un tempo scritto in un formato non valido, compaiono
+subito sopra il bottone e in quel caso non viene salvato nulla.
+
 ## 1.2.1 · 14/12/2026
 
 ### Resta connesso, nuova correzione

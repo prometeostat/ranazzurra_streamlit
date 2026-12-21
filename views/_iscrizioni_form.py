@@ -22,8 +22,17 @@ disabilitare una per una.
 
 Le staffette sono gare a parte: elenco loro, nessun tempo d'iscrizione (la
 squadra la fa l'allenatore) e fuori dal conteggio del limite.
+
+Si salva con un bottone solo, Salva, che scrive subito. Fino alla 1.2.1 in
+mezzo c'era un passaggio "Rivedi e conferma" con il riepilogo e un secondo
+bottone: molti atleti si fermavano al primo convinti di aver gia' salvato, e
+la pre-iscrizione non partiva. L'esito adesso lo dice una finestra al
+centro dello schermo, che si vede anche da chi ha premuto Salva in fondo
+alla pagina, con le gare rilette dal database dopo il salvataggio.
 """
 from __future__ import annotations
+
+import html
 
 import pandas as pd
 import streamlit as st
@@ -220,16 +229,75 @@ def _elenco_iscritte(gare: pd.DataFrame) -> None:
         st.html(f'<div class="glass-card" style="padding:12px 10px">{righe}</div>')
 
 
+# Le parole della finestra di esito, in un posto solo.
+ESITO_OK = "Pre-iscrizione avvenuta con successo!"
+ESITO_ANNULLATA = "Pre-iscrizione annullata"
+NIENTE_DA_SALVARE = ("Non hai spuntato nessuna gara: non c'è niente da "
+                     "salvare.")
+
+
+def esito_salvataggio(conteggi: dict, scelte: list[dict]) -> dict | None:
+    """
+    Cosa dire dopo un salvataggio andato a buon fine.
+
+    Torna None quando non c'era niente da salvare (nessuna gara spuntata e
+    nessuna iscrizione tolta): li' non si apre nessuna finestra, basta un
+    avviso sotto il bottone. Altrimenti torna il dizionario che la finestra
+    di esito legge: `annullata` se l'atleta ha tolto tutte le gare,
+    `invariata` se le gare erano gia' quelle e non si e' scritto niente.
+    Decide sui conteggi di `crud.salva_iscrizioni`, che vengono dallo stato
+    riletto a database, e non sulla fotografia della pagina.
+    """
+    spuntate = any(bool(s.get("iscritto")) for s in scelte)
+    tolte = int((conteggi or {}).get("tolte") or 0)
+    if not spuntate and not tolte:
+        return None
+    return {
+        "annullata": not spuntate,
+        "invariata": not any(int(v or 0) for v in (conteggi or {}).values()),
+    }
+
+
+@st.dialog("Pre-iscrizione")
+def _finestra_esito(esito: dict, athlete_id: int) -> None:
+    """
+    La finestra che si apre dopo Salva.
+
+    Il messaggio grande, la manifestazione e, se la pre-iscrizione c'e', le
+    gare registrate rilette dal database: chi la legge vede quello che e'
+    stato scritto davvero, non quello che credeva di aver spuntato.
+    """
+    annullata = bool(esito.get("annullata"))
+    nome = html.escape(str(esito.get("nome") or ""))
+    if annullata:
+        st.html(
+            '<div class="isc-esito annullata">'
+            '<div class="isc-esito-icona">✓</div>'
+            f'<div class="isc-esito-titolo">{ESITO_ANNULLATA}</div>'
+            f'<div class="isc-esito-gara">{nome}</div></div>')
+        st.caption("Hai tolto tutte le gare: per questa manifestazione non "
+                   "risulti più pre-iscritto.")
+    else:
+        st.html(
+            '<div class="isc-esito">'
+            '<div class="isc-esito-icona">✓</div>'
+            f'<div class="isc-esito-titolo">{ESITO_OK}</div>'
+            f'<div class="isc-esito-gara">{nome}</div></div>')
+        if esito.get("invariata"):
+            st.caption("Le gare erano già queste: non c'era niente da "
+                       "cambiare.")
+        gare = crud.gare_iscrizione(int(esito["comp_id"]), int(athlete_id))
+        _elenco_iscritte(gare)
+        st.caption("La ritrovi quando vuoi in Vedi le mie iscrizioni.")
+    if st.button("Chiudi", type="primary", use_container_width=True,
+                 key="esito_chiudi"):
+        st.rerun()
+
+
 def disegna(modo: str = "nuova") -> None:
     """Disegna la pagina delle iscrizioni nel modo richiesto."""
     titolo, sottotitolo = MODI.get(modo, MODI["nuova"])
     page_header(titolo, sottotitolo)
-
-    # Cambiando porta il riepilogo aperto non deve seguirci: era stato
-    # costruito su un altro elenco di manifestazioni.
-    if st.session_state.get("isc_modo") != modo:
-        st.session_state["isc_modo"] = modo
-        st.session_state.pop("isc_conferma", None)
 
     utente = auth.current_user() or {}
     mio_id = utente.get("athlete_id")
@@ -239,9 +307,12 @@ def disegna(modo: str = "nuova") -> None:
         st.stop()
     mio_id = int(mio_id)
 
-    _msg = st.session_state.pop("isc_msg", None)
-    if _msg:
-        st.success(_msg)
+    # Il giro dopo un Salva andato a buon fine apre la finestra di esito. Si
+    # toglie subito dalla sessione: chiusa la finestra, non deve riaprirsi
+    # al prossimo clic.
+    esito = st.session_state.pop("isc_esito", None)
+    if esito:
+        _finestra_esito(esito, mio_id)
 
     # ══════════════════════════════════════════════════════════════
     # Manifestazione
@@ -285,12 +356,8 @@ def disegna(modo: str = "nuova") -> None:
         return (f"{_giorno(r['start_date'])} · "
                 f"{r.get('nome') or 'Manifestazione'}{coda}")
 
-    def _azzera() -> None:
-        """Cambiando manifestazione il riepilogo aperto non deve seguirci."""
-        st.session_state.pop("isc_conferma", None)
-
     comp_id = st.selectbox("Manifestazione", opzioni, key="isc_sel",
-                           format_func=_etichetta_meet, on_change=_azzera)
+                           format_func=_etichetta_meet)
     riga = dict(ELENCO[int(comp_id)])
 
     # La finestra si rilegge a database: l'elenco qui sopra arriva da una
@@ -455,63 +522,34 @@ def disegna(modo: str = "nuova") -> None:
         return fuori
 
     # ══════════════════════════════════════════════════════════════
-    # Riepilogo e conferma
+    # Salvataggio
     # ══════════════════════════════════════════════════════════════
-    scelte = _scelte()
-
-    if not st.session_state.get("isc_conferma"):
-        if st.button("Rivedi e conferma", type="primary",
-                     use_container_width=True):
-            st.session_state["isc_conferma"] = True
-            st.rerun()
-        return
-
-    section("Riepilogo")
-    righe = ""
-    for s in scelte:
-        if not s["iscritto"]:
-            continue
-        g = gare[gare["race_id"] == s["race_id"]].iloc[0]
-        if bool(g["is_relay"]):
-            tempo = "disponibilita'"
-        elif (s["tempo"] or "").strip():
-            tempo = s["tempo"]
-        elif pd.notna(g["pb_sec"]):
-            tempo = crud.tempo_in_testo(g["pb_sec"])
-        else:
-            tempo = "senza tempo"
-        righe += (f'<div class="mf-row"><div class="mf-chi">'
-                  f'<div class="mf-nome">{str(g["name"] or g["etichetta"])}'
-                  f'</div><span class="badge-cat">'
-                  f'{pool_label(g["pool_length"], breve=True)}</span></div>'
-                  f'<div class="mf-dx"><div class="mf-tempo">{tempo}</div>'
-                  f'</div></div>')
-    if righe:
-        st.html(f'<div class="glass-card" style="padding:12px 10px">{righe}</div>')
-    else:
-        st.warning("Non hai selezionato nessuna gara: confermando vengono "
-                   "tolte tutte le iscrizioni che avevi.")
-
-    c1, c2 = st.columns(2)
-    if c1.button("Conferma iscrizione", type="primary",
-                 use_container_width=True):
+    # Un bottone solo, che scrive subito. Le parole di prima ("Rivedi e
+    # conferma", poi "Conferma iscrizione") facevano credere a molti di aver
+    # gia' salvato al primo clic. L'esito buono lo dice la finestra al giro
+    # dopo. Errori e avvisi vanno nel contenitore SOPRA il bottone: chi ha
+    # premuto Salva in fondo alla pagina ha il bottone in basso sullo
+    # schermo, e quello che compare sotto finisce fuori vista. Sopra,
+    # spinge giu' il bottone e prende il suo posto, sotto gli occhi.
+    avvisi = st.container()
+    if st.button("Salva", type="primary", use_container_width=True,
+                 key="salva_preiscrizione"):
+        scelte = _scelte()
         conteggi, errori = crud.salva_iscrizioni(mio_id, int(comp_id), scelte)
         if errori:
             for e in errori:
-                st.error(e)
-            st.caption("Non e' stato salvato niente: correggi e riprova.")
-        else:
-            pezzi = [f"{v} {k}" for k, v in conteggi.items() if v]
-            st.session_state["isc_msg"] = (
-                "Iscrizioni aggiornate: " + ", ".join(pezzi) + "."
-                if pezzi else "Non c'era niente da cambiare.")
-            st.session_state["isc_conferma"] = False
-            # Le chiavi dei widget restano valide: al prossimo giro i valori
-            # arrivano comunque da database, che adesso e' aggiornato.
-            for _, g in gare.iterrows():
-                st.session_state.pop(_k_sel(int(g["race_id"])), None)
-                st.session_state.pop(_k_tempo(int(g["race_id"])), None)
-            st.rerun()
-    if c2.button("Torna indietro", use_container_width=True):
-        st.session_state["isc_conferma"] = False
+                avvisi.error(e)
+            avvisi.caption("Non e' stato salvato niente: correggi e riprova.")
+            return
+        esito = esito_salvataggio(conteggi, scelte)
+        if esito is None:
+            avvisi.warning(NIENTE_DA_SALVARE)
+            return
+        esito.update(comp_id=int(comp_id), nome=riga.get("nome"))
+        st.session_state["isc_esito"] = esito
+        # Le chiavi dei widget si buttano: al prossimo giro spunte e tempi
+        # ripartono dal database, che adesso e' aggiornato.
+        for _, g in gare.iterrows():
+            st.session_state.pop(_k_sel(int(g["race_id"])), None)
+            st.session_state.pop(_k_tempo(int(g["race_id"])), None)
         st.rerun()

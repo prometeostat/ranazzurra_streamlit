@@ -702,6 +702,33 @@ div[class*="st-key-riga_"] div[data-testid="stColumn"]:last-child {
 .isc-scadenza.fatta .isc-scadenza-lbl,
 .isc-scadenza.fatta .isc-scadenza-data { color:var(--teal); }
 
+/* ── Esito del salvataggio ──
+   La finestra che si apre dopo Salva: cerchio verde con la spunta, il
+   messaggio grande e il nome della manifestazione. Verde solo qui, perche'
+   deve voler dire una cosa sola: e' salvato. Quando l'atleta ha tolto
+   tutte le gare il cerchio e' teal, che conferma senza festeggiare. */
+.isc-esito { text-align:center; padding:4px 0 10px; }
+.isc-esito-icona {
+    width:64px; height:64px; margin:0 auto 10px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--green); color:var(--green-ink);
+    font-size:38px; font-weight:700; line-height:1;
+    box-shadow:0 0 0 6px rgba(0,230,118,0.18);
+}
+.isc-esito-titolo {
+    font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:1.5px;
+    line-height:1.1; color:var(--green);
+}
+.isc-esito-gara {
+    font-family:'Barlow Condensed',sans-serif; font-size:16px;
+    color:var(--white); margin-top:6px;
+}
+.isc-esito.annullata .isc-esito-icona {
+    background:var(--teal); color:#ffffff;
+    box-shadow:0 0 0 6px rgba(0,194,199,0.18);
+}
+.isc-esito.annullata .isc-esito-titolo { color:var(--teal); }
+
 /* ── Le altre pre-iscrizioni aperte, in righe basse ──
    In Agenda la piu' urgente si prende la fascia grande qui sopra; le altre
    stanno in righe compatte con lo stesso codice colore. A stagione piena
