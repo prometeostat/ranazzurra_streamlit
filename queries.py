@@ -758,6 +758,20 @@ WHERE ar.athlete_id = %s AND ar.is_deleted = FALSE
 GROUP BY r.competition_id
 """
 
+# I membri attivi della squadra con la data di nascita, atleti e staff
+# insieme: servono agli auguri di compleanno in cima all'Agenda. Il giorno
+# lo sceglie Python, sull'ora italiana: il server del database e' in GMT.
+COMPLEANNI_SQL = """
+SELECT
+    a.id                    AS athlete_id,
+    btrim(a.first_name)     AS first_name,
+    btrim(a.last_name)      AS last_name,
+    a.birth_date
+FROM athletes a
+WHERE a.is_deleted = FALSE
+  AND a.birth_date IS NOT NULL
+"""
+
 # Anagrafica completa, comprese le disattivate.
 COMPETITIONS_ADMIN_SQL = """
 SELECT

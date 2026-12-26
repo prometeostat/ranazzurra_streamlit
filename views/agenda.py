@@ -5,7 +5,9 @@ A database ci sono solo le manifestazioni dove abbiamo gareggiato, perche'
 arrivano dallo scraper dei risultati: il passato e' pieno, il futuro si
 popola a mano dall'Anagrafica manifestazioni.
 
-Due viste sotto la fascia delle pre-iscrizioni: Calendario (dalla 1.3.0, la
+In cima, quando qualcuno della squadra compie gli anni, la fascia degli
+auguri (dalla 1.4.0, views/_compleanni.py). Due viste sotto la fascia delle
+pre-iscrizioni: Calendario (dalla 1.3.0, la
 prima che si vede), un mese alla volta con il riassunto del giorno toccato,
 disegnato da views/_calendario.py; ed Elenco, la pagina di prima, con In
 programma e Concluse.
@@ -23,7 +25,7 @@ import crud
 import data
 import season as season_mod
 import theme
-from views import _calendario
+from views import _calendario, _compleanni
 from views._common import (apply_fin, inline_filters, nome_collegato,
                            page_header, season_year)
 
@@ -177,6 +179,9 @@ def fascia_pre_iscrizione() -> None:
         _riga_mini(s)
 
 
+# Prima di tutto gli auguri: una riga sola, e il giorno del compleanno e'
+# la notizia del giorno (vedi views/_compleanni.py).
+_compleanni.mostra()
 fascia_pre_iscrizione()
 
 # ── Calendario o elenco ───────────────────────────────────────────

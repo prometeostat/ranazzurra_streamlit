@@ -703,6 +703,32 @@ div[class*="st-key-riga_"] div[data-testid="stColumn"]:last-child {
 .isc-scadenza.fatta .isc-scadenza-lbl,
 .isc-scadenza.fatta .isc-scadenza-data { color:var(--teal); }
 
+/* ── Auguri di compleanno ──
+   In cima all'Agenda il giorno del compleanno: dorata come una festa, ma
+   bassa, perche' sotto c'e' la fascia delle pre-iscrizioni che conta. */
+.compleanno {
+    display:flex; align-items:center; gap:12px;
+    background:linear-gradient(100deg, rgba(240,180,41,0.26),
+               rgba(255,77,109,0.10) 70%, rgba(0,194,199,0.10));
+    border:1px solid var(--gold); border-radius:14px;
+    padding:10px 14px; margin:2px 0 12px;
+}
+.compleanno-icona { font-size:28px; line-height:1; flex:0 0 auto; }
+.compleanno-testo {
+    font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:1.2px;
+    line-height:1.15; color:var(--gold);
+}
+.compleanno-finestra { text-align:center; padding:2px 0 10px; }
+.compleanno-torta { font-size:64px; line-height:1.1; }
+.compleanno-titolo {
+    font-family:'Bebas Neue',sans-serif; font-size:30px; letter-spacing:1.5px;
+    line-height:1.1; color:var(--gold); margin-top:6px;
+}
+.compleanno-sotto {
+    font-family:'Barlow Condensed',sans-serif; font-size:17px;
+    color:var(--white); margin-top:6px;
+}
+
 /* ── Agenda: Calendario o Elenco ──
    Il selettore a due voci in cima all'Agenda, a pillola come nelle app di
    calendario: le due voci si dividono la riga, quella accesa e' piena. */

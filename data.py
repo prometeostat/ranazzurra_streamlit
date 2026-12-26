@@ -22,6 +22,7 @@ from queries import (
     ATHLETE_CERTIFICATE_SQL, con_fin,
     AQUASPORT_CARICATE_SQL, AQUASPORT_CLUB_SQL, AQUASPORT_GIORNATE_SQL,
     AQUASPORT_RISULTATI_SQL, AQUASPORT_TABELLA_SQL, MY_COMPETITIONS_SQL,
+    COMPLEANNI_SQL,
 )
 
 TTL = 3600
@@ -419,6 +420,19 @@ def load_mie_manifestazioni(athlete_id: int) -> dict[int, int]:
         return {}
     return {int(r["comp_id"]): int(r["mie_gare"] or 0)
             for r in df.to_dict("records")}
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
+def load_compleanni() -> pd.DataFrame:
+    """Membri attivi con la data di nascita, per gli auguri in Agenda.
+
+    Torna tutti, non solo i festeggiati di oggi: cosi' la cache non deve
+    sapere che giorno e', e a mezzanotte gli auguri cambiano da soli.
+    """
+    df = query_df(COMPLEANNI_SQL)
+    if "birth_date" in df.columns:
+        df["birth_date"] = pd.to_datetime(df["birth_date"], errors="coerce")
+    return _num(df, ("athlete_id",))
 
 
 def scadenza_certificato(athlete_id: int):

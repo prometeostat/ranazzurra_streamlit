@@ -5,6 +5,16 @@ parti: la prima cambia con il modo di usare l'app, la seconda con l'arrivo di
 nuove funzioni, la terza con le correzioni. La versione in uso è indicata in
 fondo al Profilo.
 
+## 1.4.0 · 26/12/2026
+
+### Auguri di compleanno
+
+Nel giorno del compleanno di un membro della squadra, in cima all'Agenda
+compare una fascia con gli auguri: "Buon compleanno, Mario Rossi!", oppure
+tutti i nomi quando i festeggiati sono più d'uno. L'età non viene
+indicata. Chi compie gli anni, aprendo l'Agenda, riceve anche una finestra
+di auguri con i palloncini, una volta per sessione.
+
 ## 1.3.0 · 21/12/2026
 
 ### Agenda con il calendario
